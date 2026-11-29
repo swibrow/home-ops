@@ -52,6 +52,13 @@ spec:
           operator: Equal
           value: gpu
           effect: NoSchedule
+        # The GPU claim means the VM can't reschedule, so a network blip must not evict it.
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
       resourceClaims:
         - name: gpu
           resourceClaimTemplateName: omarchy-vfio
