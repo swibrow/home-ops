@@ -80,6 +80,7 @@ dist/
 
 .secrets/
 .gstack/
+.garrison/
 
 # Node / Cloudflare Workers (workers/), docs site (site/)
 node_modules/
