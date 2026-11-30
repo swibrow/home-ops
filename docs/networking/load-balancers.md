@@ -76,6 +76,7 @@ Current pinned assignments:
 | `10.20.10.233` | omarchy | vms | 22/TCP, Moonlight/Sunshine streaming |
 | `10.20.10.234` | dev | vms | 22/TCP |
 | `10.20.10.235` | frigate-webrtc-udp | home-automation | 8555/UDP |
+| `10.20.10.236` | rex | dev | 22/TCP |
 | `10.20.10.238` | envoy-internal | networking | 80/TCP, 443/TCP, 443/UDP, 389/TCP |
 | `10.20.10.239` | envoy-external | networking | 80/TCP, 443/TCP |
 

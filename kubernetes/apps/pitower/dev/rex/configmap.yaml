@@ -1,0 +1,9 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rex-authorized-keys
+  namespace: dev
+data:
+  authorized_keys: |
+    ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/GhH0lTfvk17mg/U0R6apV19Y28bJ/eoS0gjR+pteU

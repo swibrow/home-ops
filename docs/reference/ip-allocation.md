@@ -60,6 +60,7 @@ Cilium LB-IPAM allocates LoadBalancer IPs from `10.20.10.128` - `10.20.10.255` (
 | 10.20.10.233 | vms | omarchy |
 | 10.20.10.234 | vms | dev |
 | 10.20.10.235 | home-automation | frigate-webrtc-udp |
+| 10.20.10.236 | dev | rex |
 | 10.20.10.238 | networking | envoy-internal |
 | 10.20.10.239 | networking | envoy-external |
 

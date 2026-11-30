@@ -129,7 +129,7 @@ kubernetes/apps/pitower/
 ├── banking/             # Actual, Firefly III, Ghostfolio, Paperless
 ├── cert-manager/        # TLS certificate automation
 ├── database/            # CNPG operator + clusters, Barman Cloud plugin, Dragonfly, ClickHouse
-├── dev/                 # Forgejo, dev desktop, herdr
+├── dev/                 # Forgejo, dev desktop, herdr, rex
 ├── home-automation/     # Home Assistant, Frigate
 ├── kopiur-system/       # kopiur operator + Garage repository
 ├── kube-system/         # Cilium, CoreDNS, Multus, metrics-server

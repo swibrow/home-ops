@@ -1,0 +1,124 @@
+controllers:
+  rex:
+    type: statefulset
+    replicas: 1
+    pod:
+      securityContext:
+        runAsUser: 1001
+        runAsGroup: 1001
+        runAsNonRoot: true
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+    containers:
+      app:
+        # dev-desktop's default CMD starts Hyprland/Sunshine; this pod only uses
+        # its CLI tooling and agent harnesses, and runs a Rex server that clients
+        # reach over SSH (rex -S ssh://dev@10.20.10.236).
+        image:
+          repository: ghcr.io/cloudsnacks/dev-desktop
+          tag: 1.2.0
+        command:
+          - bash
+          - -c
+          - |
+            set -euo pipefail
+
+            mkdir -p /run/sshd /data/ssh
+            for t in ed25519 rsa; do
+              key="/data/ssh/ssh_host_${t}_key"
+              [ -f "${key}" ] || ssh-keygen -q -t "${t}" -f "${key}" -N ""
+            done
+
+            mkdir -p "${HOME}/.ssh"
+            cp /authorized_keys.d/authorized_keys "${HOME}/.ssh/authorized_keys"
+            chmod 700 "${HOME}/.ssh"
+            chmod 600 "${HOME}/.ssh/authorized_keys"
+
+            cat > /tmp/sshd_config <<SSHD
+            Port 2222
+            # Rex finds its server socket under XDG_RUNTIME_DIR, which SSH
+            # sessions would otherwise not have, so they would miss the server
+            # started below and spawn a short-lived one of their own.
+            SetEnv PATH=${HOME}/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/bin XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR}
+            HostKey /data/ssh/ssh_host_ed25519_key
+            HostKey /data/ssh/ssh_host_rsa_key
+            PidFile /tmp/sshd.pid
+            AuthorizedKeysFile ${HOME}/.ssh/authorized_keys
+            AllowUsers dev
+            PermitRootLogin no
+            PasswordAuthentication no
+            KbdInteractiveAuthentication no
+            UsePAM no
+            StrictModes no
+            Subsystem sftp internal-sftp
+            SSHD
+
+            # $HOME is a PVC, so this is a no-op re-apply after the first start.
+            # The "container" profile skips the Homebrew scripts and the private
+            # layer, which needs a GitHub key the pod does not have.
+            chezmoi init --apply --force \
+              --promptString "Git email=15628653+swibrow@users.noreply.github.com" \
+              --promptString "Git user name=Samuel" \
+              --promptString "GPG signing key=" \
+              --promptString "Profile=container" \
+              "${DOTFILES_REPO}" || echo "[warn] chezmoi apply failed"
+
+            # Detached and persistent; sessions are restored from
+            # ~/.local/state/rex on the PVC after a pod restart.
+            rex server start
+
+            exec /usr/sbin/sshd -D -e -f /tmp/sshd_config
+        env:
+          TZ: Europe/Zurich
+          HOME: /home/dev
+          DOTFILES_REPO: https://github.com/swibrow/dotfiles.git
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+service:
+  app:
+    controller: rex
+    type: LoadBalancer
+    annotations:
+      lbipam.cilium.io/ips: "10.20.10.236"
+    ports:
+      ssh:
+        port: 22
+        targetPort: 2222
+persistence:
+  home:
+    existingClaim: rex-data
+    globalMounts:
+      - path: /home/dev
+        subPath: home
+  ssh-host-keys:
+    existingClaim: rex-data
+    advancedMounts:
+      rex:
+        app:
+          - path: /data/ssh
+            subPath: ssh-host-keys
+  authorized-keys:
+    type: configMap
+    name: rex-authorized-keys
+    advancedMounts:
+      rex:
+        app:
+          - path: /authorized_keys.d
+            readOnly: true
+  # /run is owned by root in the base image; sshd's privsep preauth chroot
+  # needs a writable /run/sshd, and the pod runs entirely as non-root.
+  run-sshd:
+    type: emptyDir
+    advancedMounts:
+      rex:
+        app:
+          - path: /run/sshd

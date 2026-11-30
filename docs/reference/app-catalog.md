@@ -121,6 +121,7 @@ Catalog of every application in `kubernetes/apps/pitower/`, organized by categor
 | dev-desktop | manifests | -- (LB `10.20.10.231`) | -- | Arch/Hyprland desktop streamed over Sunshine, as an agent-sandbox `Sandbox` |
 | forgejo | forgejo | external | `git.wibrow.dev` | Git forge (SSH on LB `10.20.10.230`) |
 | herdr | app-template | internal | `term.wibrow.dev` | Web terminal (LB `10.20.10.232`) |
+| rex | app-template | -- (LB `10.20.10.236`) | -- | Rex server with the agent tooling, over SSH |
 | propagit | app-template | external | `propagit.dev`, `propagit.wibrow.dev` | propagit web app |
 
 ---
