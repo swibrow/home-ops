@@ -62,7 +62,7 @@ controllers:
               --promptString "Git email=15628653+swibrow@users.noreply.github.com" \
               --promptString "Git user name=Samuel" \
               --promptString "GPG signing key=" \
-              --promptString "Profile=container" \
+              --promptString "Profile (arch, linux-dev, container)=container" \
               "${DOTFILES_REPO}" || echo "[warn] chezmoi apply failed"
 
             # Detached and persistent; sessions are restored from
