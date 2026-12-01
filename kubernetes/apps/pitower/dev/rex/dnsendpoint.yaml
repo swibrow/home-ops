@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/refs/heads/main/externaldns.k8s.io/dnsendpoint_v1alpha1.json
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: rex
+spec:
+  # Public twin of the UniFi record from the Service annotation (see
+  # vms/omarchy): without it, clients that skip the gateway's DNS hit the
+  # *.wibrow.dev wildcard and land on the tunnel.
+  endpoints:
+    - dnsName: "rex.wibrow.dev"
+      recordType: A
+      targets: ["10.20.10.236"]
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
