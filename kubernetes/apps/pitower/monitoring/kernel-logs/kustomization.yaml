@@ -15,7 +15,7 @@ helmCharts:
     namespace: monitoring
   - name: fluent-bit
     repo: https://fluent.github.io/helm-charts
-    version: 0.58.3
+    version: 0.59.0
     releaseName: kernel-logs-receiver
     valuesFile: values-fluent-bit.yaml
     namespace: monitoring
