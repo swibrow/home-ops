@@ -66,7 +66,7 @@ spec:
         cpu:
           cores: 8
         memory:
-          guest: 16Gi
+          guest: 32Gi
         # The Omarchy installer refuses Secure Boot and only sets up Limine for UEFI.
         firmware:
           bootloader:
