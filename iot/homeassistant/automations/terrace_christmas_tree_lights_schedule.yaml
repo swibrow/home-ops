@@ -1,0 +1,15 @@
+id: terrace_christmas_tree_lights_schedule
+alias: Terrace Christmas Tree Lights Schedule
+description: On at 17:00, off at 00:01.
+triggers:
+  - trigger: time
+    at: '17:00:00'
+    id: 'on'
+  - trigger: time
+    at: '00:01:00'
+    id: 'off'
+actions:
+  - action: switch.turn_{{ trigger.id }}
+    target:
+      entity_id: switch.terrace_christmas_tree_lights
+mode: single
