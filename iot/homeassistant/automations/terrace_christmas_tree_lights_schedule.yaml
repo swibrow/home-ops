@@ -1,7 +1,13 @@
 id: terrace_christmas_tree_lights_schedule
 alias: Terrace Christmas Tree Lights Schedule
-description: On at 17:00, off at 00:01.
+description: On 06:00-08:00 and 17:00-00:01.
 triggers:
+  - trigger: time
+    at: '06:00:00'
+    id: 'on'
+  - trigger: time
+    at: '08:00:00'
+    id: 'off'
   - trigger: time
     at: '17:00:00'
     id: 'on'
