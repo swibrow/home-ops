@@ -3,16 +3,16 @@
 # token, plus a 20B n-gram embedding table and a 2B MTP layer; multimodal,
 # 1M native context; ggml arch qwen4, in llama.cpp since #33626 (b12973).
 # Hybrid attention: only 10 of 40 layers are full (sparse) attention with
-# 2 KV heads, so 256K context costs ~3.5 GB of VRAM (estimated, not measured).
+# 2 KV heads, so the 256K KV cache is small (~3.5 GB estimated).
 #
-#   GPU (24 GB, estimated):
-#     UD-IQ4_XS weights minus offloaded experts   ~17 GB  --n-cpu-moe 10
-#     mmproj (F16) vision projector               ~0.9 GB
-#     KV cache + indexer keys 256K @q8_0          ~3.5 GB
-#     CUDA/compute buffers                        ~2   GB
-#   CPU (mmap):
-#     routed experts, layers 0-9                  ~3.5 GB
-#     n-gram table per_layer_token_embd (IQ4_NL)  ~11.5 GB  file 00002
+#   GPU: UD-IQ4_XS minus the routed experts of layers 0-3 (--n-cpu-moe 4),
+#        mmproj, 256K KV @q8_0, buffers
+#   CPU (mmap): those experts + the n-gram table per_layer_token_embd
+#        (IQ4_NL, 11.5 GB, file 00002)
+#
+# Measured 2026-12-04 (b12973, 256K ctx, 4.5K-token prompt, warm):
+#   --n-cpu-moe 10: 20.5 / 24.5 GiB VRAM, ~2170 tok/s prompt, 65-77 tok/s gen
+#   --n-cpu-moe 4:  23.1 / 24.5 GiB VRAM, ~2480 tok/s prompt, 65-85 tok/s gen
 #
 # Two-shard GGUF: llama-router.yaml points at 00001 under router/qwen4-35b/ on
 # the model cache PVC, and the split loader finds the table in 00002.
