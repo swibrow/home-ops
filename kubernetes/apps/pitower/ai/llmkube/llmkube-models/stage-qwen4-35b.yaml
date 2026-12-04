@@ -1,0 +1,56 @@
+---
+# The router stages nothing, so this copies qwen4-35b's files onto the model
+# cache PVC under router/qwen4-35b/. No TTL: a deleted Job would be recreated
+# by ArgoCD and download again; hf download skips files already present.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stage-qwen4-35b
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      nodeSelector:
+        kubernetes.io/hostname: worker-ai-01
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: gpu
+          effect: NoSchedule
+      securityContext:
+        runAsUser: 2000
+        runAsGroup: 102
+        fsGroup: 102
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: download
+          image: docker.io/library/python:3.15-slim
+          env:
+            - name: HOME
+              value: /tmp
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: huggingface
+                  key: HF_TOKEN
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              pip install -q --user "huggingface_hub[hf_xet]==2.5.0"
+              /tmp/.local/bin/hf download unsloth/Qwen4-35B-A3B-GGUF \
+                --include "UD-IQ4_XS/*" "mmproj-F16.gguf" \
+                --local-dir /model-cache/router/qwen4-35b
+              ls -laR /model-cache/router/qwen4-35b
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1Gi
+          volumeMounts:
+            - name: model-cache
+              mountPath: /model-cache
+      volumes:
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: llmkube-model-cache
