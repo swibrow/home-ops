@@ -103,6 +103,8 @@ spec:
   # (sm_120) was benchmarked with b11096.
   image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973
   replicas: 1
+  # Frees the PRO 4000 for the llama-router-48g test.
+  suspend: true
   endpoint:
     port: 8080
     type: ClusterIP

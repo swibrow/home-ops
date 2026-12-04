@@ -1,0 +1,132 @@
+---
+# Qwen4-35B-A3B on both GPUs (RTX PRO 4000 + RTX 3090 Ti, 48 GB): every
+# expert on the GPUs, split by layer across the cards; the n-gram table stays
+# in RAM (row lookups). Same files as qwen4-35b (router/qwen4-35b/ on the
+# model cache PVC). Compare with the 24 GB qwen4-35b preset in llama-router.
+#
+# Needs both cards free: llama-router holds the PRO 4000 (suspend it) and
+# omarchy or the gpu-shared apps hold the 3090 Ti (`just vm game-off`).
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: llmkube-gpu-dual
+spec:
+  spec:
+    devices:
+      requests:
+        - name: pro4000
+          exactly:
+            deviceClassName: gpu.nvidia.com
+            allocationMode: ExactCount
+            count: 1
+            selectors:
+              - cel:
+                  expression: device.attributes['gpu.nvidia.com'].productName == 'NVIDIA RTX PRO 4000 Blackwell'
+        - name: rtx3090ti
+          exactly:
+            deviceClassName: gpu.nvidia.com
+            allocationMode: ExactCount
+            count: 1
+            selectors:
+              - cel:
+                  expression: device.attributes['gpu.nvidia.com'].productName == 'NVIDIA GeForce RTX 3090 Ti'
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen4-35b-48g
+spec:
+  source: hf://unsloth/Qwen4-35B-A3B-GGUF
+  files:
+    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+  mmproj: mmproj-F16.gguf
+  format: gguf
+  quantization: IQ4_XS
+  hardware:
+    accelerator: cuda
+    gpu:
+      enabled: true
+      vendor: nvidia
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: llmkube-gpu-dual
+      layers: -1
+  resources:
+    cpu: "2"
+    memory: "4Gi"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llama-router-48g-presets
+data:
+  presets.ini: |
+    version = 1
+
+    [qwen4-35b-48g]
+    model = /model-cache/router/qwen4-35b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+    mmproj = /model-cache/router/qwen4-35b/mmproj-F16.gguf
+    n-gpu-layers = 99
+    parallel = 1
+    flash-attn = on
+    cache-type-k = q8_0
+    cache-type-v = q8_0
+    jinja = true
+    ctx-size = 262144
+    split-mode = layer
+    tensor-split = 1,1
+    override-tensor = per_layer_token_embd=CPU
+    fit = off
+    load-on-startup = true
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: llama-router-48g
+spec:
+  # Router mode ignores the Model's weights; the reference is only for its
+  # llmkube-gpu-dual resource claim.
+  modelRef: qwen4-35b-48g
+  runtime: llamacpp-router
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973
+  replicas: 1
+  endpoint:
+    port: 8080
+    type: ClusterIP
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: gpu
+      effect: NoSchedule
+  nodeSelector:
+    feature.node.kubernetes.io/nvidia-gpu: "true"
+  resources:
+    cpu: "8"
+    memory: "16Gi"
+    # The operator always sets limits.memory.
+    memoryLimit: "60Gi"
+  extraArgs:
+    - --models-preset
+    - /config/presets.ini
+    - --models-max
+    - "1"
+  extraVolumes:
+    - name: models-dir
+      emptyDir: {}
+    - name: model-cache
+      persistentVolumeClaim:
+        claimName: llmkube-model-cache
+        readOnly: true
+    - name: presets
+      configMap:
+        name: llama-router-48g-presets
+  extraVolumeMounts:
+    - name: models-dir
+      mountPath: /models
+    - name: model-cache
+      mountPath: /model-cache
+      readOnly: true
+    - name: presets
+      mountPath: /config
+      readOnly: true
