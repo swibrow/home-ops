@@ -11,6 +11,10 @@
 #
 # Single file, n-gram table included (30.9 GB; Mix-33G is the larger option).
 #
+# Measured 2026-12-04 (b12973, 256K ctx, 4.5K-token prompt, warm):
+#   --n-cpu-moe 10: 20.2 / 24.5 GiB VRAM, ~1760 tok/s prompt, 70-77 tok/s gen
+#   --n-cpu-moe 4:  22.4 / 24.5 GiB VRAM, ~2510 tok/s prompt, 85-91 tok/s gen
+#
 # Served by llama-router.yaml from router/qwen4-35b-uncensored/ on the model
 # cache PVC, staged by stage-qwen4-35b-uncensored.yaml.
 apiVersion: inference.llmkube.dev/v1alpha1
