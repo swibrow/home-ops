@@ -103,6 +103,9 @@ spec:
   # (sm_120) was benchmarked with b11096.
   image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973
   replicas: 1
+  # Explicit: ArgoCD does not remove a field deleted from git here, so true is
+  # flipped back by setting false (llama-router-48g needs it true).
+  suspend: false
   endpoint:
     port: 8080
     type: ClusterIP
