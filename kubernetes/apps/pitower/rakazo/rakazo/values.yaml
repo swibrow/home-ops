@@ -32,7 +32,7 @@ controllers:
       app:
         image: &image
           repository: ghcr.io/elie222/rakazo/app
-          tag: v0.1.6@sha256:fb60c6eeed892395f586794928ac8625f1a9553768095f30116d3eb9bd2b5e9a
+          tag: sha-235018325032825a5e12f856c4ac0481c168aa5d@sha256:cec37eeb8230131ebf3e8aaf752e09439558d05e3581c6990734e8b4b515adeb
         command: [node, dist/cli/migrate-database.js]
         workingDir: /app/apps/api
         env:

@@ -35,7 +35,7 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
     literals:
-      - KUBERNETES_SANDBOX_COMPUTER_IMAGE=ghcr.io/elie222/rakazo/computer:v0.1.6@sha256:2030aa6a1514263860eb046c178b884fbfdb5cb38aaf64320b11ad1f5fde0c85
+      - KUBERNETES_SANDBOX_COMPUTER_IMAGE=ghcr.io/elie222/rakazo/computer:sha-235018325032825a5e12f856c4ac0481c168aa5d@sha256:d3e81bfcaf137f441cca63e7e72f61f83e8d8fdf1093a16aec368083eb916fa0
 replacements:
   - source:
       kind: ConfigMap
