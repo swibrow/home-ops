@@ -1,8 +1,9 @@
 ---
-# Qwen4-35B-A3B on both GPUs (RTX PRO 4000 + RTX 3090 Ti, 48 GB): every
-# expert on the GPUs, split by layer across the cards; the n-gram table stays
-# in RAM (row lookups). Same files as qwen4-35b (router/qwen4-35b/ on the
-# model cache PVC). Compare with the 24 GB qwen4-35b preset in llama-router.
+# Qwen4-35B-A3B abliterated on both GPUs (RTX PRO 4000 + RTX 3090 Ti, 48 GB):
+# every expert on the GPUs, split by layer across the cards; the n-gram table
+# stays in RAM (row lookups). Same file as qwen4-35b-uncensored
+# (router/qwen4-35b-uncensored/ on the model cache PVC). Compare with the 24 GB
+# qwen4-35b-uncensored preset in llama-router.
 #
 # Needs both cards free: llama-router holds the PRO 4000 (suspend it) and
 # omarchy or the gpu-shared apps hold the 3090 Ti (`just vm game-off`).
@@ -36,13 +37,13 @@ kind: Model
 metadata:
   name: qwen4-35b-48g
 spec:
-  source: hf://unsloth/Qwen4-35B-A3B-GGUF
+  source: hf://orcarouter/Qwen4-35B-A3B-abliterated-GGUF
+  sourceSecretRef:
+    name: huggingface
   files:
-    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
-    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
-  mmproj: mmproj-F16.gguf
+    - Qwen4-35B-A3B-abliterated-Mix-31G.gguf
   format: gguf
-  quantization: IQ4_XS
+  quantization: Mix-31G
   hardware:
     accelerator: cuda
     gpu:
@@ -65,7 +66,7 @@ data:
     version = 1
 
     [qwen4-35b-48g]
-    model = /model-cache/router/qwen4-35b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+    model = /model-cache/router/qwen4-35b-uncensored/Qwen4-35B-A3B-abliterated-Mix-31G.gguf
     mmproj = /model-cache/router/qwen4-35b/mmproj-F16.gguf
     n-gpu-layers = 99
     parallel = 1
