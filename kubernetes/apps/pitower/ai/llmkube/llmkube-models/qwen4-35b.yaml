@@ -1,0 +1,43 @@
+---
+# Qwen4-35B-A3B (Apache 2.0, released 2026-12-03): 35B MoE, 3B active per
+# token, plus a 20B n-gram embedding table and a 2B MTP layer; multimodal,
+# 1M native context; ggml arch qwen4, in llama.cpp since #33626 (b12973).
+# Hybrid attention: only 10 of 40 layers are full (sparse) attention with
+# 2 KV heads, so 256K context costs ~3.5 GB of VRAM (estimated, not measured).
+#
+#   GPU (24 GB, estimated):
+#     UD-IQ4_XS weights minus offloaded experts   ~17 GB  --n-cpu-moe 10
+#     mmproj (F16) vision projector               ~0.9 GB
+#     KV cache + indexer keys 256K @q8_0          ~3.5 GB
+#     CUDA/compute buffers                        ~2   GB
+#   CPU (mmap):
+#     routed experts, layers 0-9                  ~3.5 GB
+#     n-gram table per_layer_token_embd (IQ4_NL)  ~11.5 GB  file 00002
+#
+# Two-shard GGUF: llama-router.yaml points at 00001 under router/qwen4-35b/ on
+# the model cache PVC, and the split loader finds the table in 00002.
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen4-35b
+spec:
+  source: hf://unsloth/Qwen4-35B-A3B-GGUF
+  files:
+    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+    - UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+  mmproj: mmproj-F16.gguf
+  format: gguf
+  quantization: IQ4_XS
+  hardware:
+    accelerator: cuda
+    gpu:
+      enabled: true
+      vendor: nvidia
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: llmkube-gpu
+      layers: -1
+  # Downloader/staging init container.
+  resources:
+    cpu: "2"
+    memory: "4Gi"

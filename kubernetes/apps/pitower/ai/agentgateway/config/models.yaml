@@ -328,6 +328,23 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: qwen4-35b-local
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: http
+  provider: OpenAI
+  baseURL: http://llama-router.ai.svc.cluster.local:8080/v1
+  policies:
+    transformations:
+      - field: model
+        expression: '"qwen4-35b"'
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: style-gemma4-local
 spec:
   parentRefs:

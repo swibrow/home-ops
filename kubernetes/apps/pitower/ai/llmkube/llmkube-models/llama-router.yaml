@@ -68,6 +68,17 @@ data:
     threads = 12
     threads-batch = 12
     fit = off
+
+    ; Hybrid GPU/CPU split, layout in qwen4-35b.yaml.
+    [qwen4-35b]
+    model = /model-cache/router/qwen4-35b/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+    mmproj = /model-cache/router/qwen4-35b/mmproj-F16.gguf
+    ctx-size = 262144
+    n-cpu-moe = 10
+    override-tensor = per_layer_token_embd=CPU
+    threads = 12
+    threads-batch = 12
+    fit = off
 ---
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
@@ -78,9 +89,9 @@ spec:
   # llmkube-gpu-pro4000 resource claim.
   modelRef: qwen38-27b-abliterated
   runtime: llamacpp-router
-  # qwen4exp (flash-next) needs >= b10660, and this is the build the PRO 4000
-  # (sm_120) was benchmarked with.
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b11096
+  # qwen4exp (flash-next) needs >= b10660 and qwen4 >= b12973. The PRO 4000
+  # (sm_120) was benchmarked with b11096.
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973
   replicas: 1
   endpoint:
     port: 8080

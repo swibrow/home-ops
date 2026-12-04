@@ -19,6 +19,7 @@ resources:
   - qwen38-27b-abliterated.yaml
   - qwen38-flash-next.yaml
   - qwen38-flash-next-uncensored.yaml
+  - qwen4-35b.yaml
   - qwen3-embedding.yaml
   - style-gemma4.yaml
   - strands-decider.yaml
