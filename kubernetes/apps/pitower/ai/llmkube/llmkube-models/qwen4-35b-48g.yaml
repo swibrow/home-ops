@@ -7,6 +7,13 @@
 #
 # Needs both cards free: llama-router holds the PRO 4000 (suspend it) and
 # omarchy or the gpu-shared apps hold the 3090 Ti (`just vm game-off`).
+#
+# Measured 2026-12-04 (b12973, 256K ctx, 4.5K-token prompt, warm): 12.2 GiB on
+# the PRO 4000 + 13.0 GiB on the 3090 Ti, ~3920 tok/s prompt, 111-113 tok/s
+# gen (vs ~2510 / 85-91 on the PRO 4000 alone at --n-cpu-moe 4).
+#
+# Suspended by default. To run it: game-off, set suspend: true on
+# llama-router and false here; reverse both afterwards.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
@@ -90,6 +97,7 @@ spec:
   # llmkube-gpu-dual resource claim.
   modelRef: qwen4-35b-48g
   runtime: llamacpp-router
+  suspend: true
   image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973
   replicas: 1
   endpoint:
