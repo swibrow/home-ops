@@ -1,13 +1,13 @@
 ---
 # Copies qwen4-35b-uncensored onto the model cache PVC under
-# router/qwen4-35b-uncensored/ (see stage-qwen4-35b.yaml). The repo is gated,
-# so the high backoffLimit keeps retrying (~1.5h) until its terms are accepted.
+# router/qwen4-35b-uncensored/ (see stage-qwen4-35b.yaml). The repo is gated;
+# until its terms are accepted the download fails and the loop retries (~1h).
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: stage-qwen4-35b-uncensored
+  name: stage-qwen4-35b-uncensored-mix31g
 spec:
-  backoffLimit: 20
+  backoffLimit: 3
   template:
     spec:
       restartPolicy: OnFailure
@@ -37,11 +37,15 @@ spec:
           command: ["sh", "-c"]
           args:
             - |
-              set -e
               pip install -q --user "huggingface_hub[hf_xet]==2.5.0"
-              /tmp/.local/bin/hf download orcarouter/Qwen4-35B-A3B-abliterated-GGUF \
-                Qwen4-35B-A3B-abliterated-Mix-31G.gguf \
-                --local-dir /model-cache/router/qwen4-35b-uncensored
+              # The Xet CDN answers 429 under load; partial files stay on the PVC.
+              n=0
+              until /tmp/.local/bin/hf download orcarouter/Qwen4-35B-A3B-abliterated-GGUF \
+                  Qwen4-35B-A3B-abliterated-Mix-31G.gguf \
+                  --local-dir /model-cache/router/qwen4-35b-uncensored; do
+                n=$((n+1)); [ $n -ge 60 ] && exit 1
+                sleep 60
+              done
               ls -la /model-cache/router/qwen4-35b-uncensored
           resources:
             requests:
