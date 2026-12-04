@@ -5,7 +5,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: stage-qwen4-35b
+  name: stage-qwen4-35b-files
 spec:
   backoffLimit: 3
   template:
@@ -40,7 +40,9 @@ spec:
               set -e
               pip install -q --user "huggingface_hub[hf_xet]==2.5.0"
               /tmp/.local/bin/hf download unsloth/Qwen4-35B-A3B-GGUF \
-                --include "UD-IQ4_XS/*" "mmproj-F16.gguf" \
+                UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
+                UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf \
+                mmproj-F16.gguf \
                 --local-dir /model-cache/router/qwen4-35b
               ls -laR /model-cache/router/qwen4-35b
           resources:
