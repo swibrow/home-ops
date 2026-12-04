@@ -1,0 +1,113 @@
+---
+# See miniflux.yaml for why the tenant secrets are basic-auth, why they carry
+# host/port/dbname, and why target.template.metadata is pinned.
+#
+# Rakazo separates the database owner (migrations) from the runtime login so
+# row-level security is enforced on the app. Its migrations want to create the
+# `rakazo_app` group and the runtime login themselves, which needs CREATEROLE;
+# declaring both here instead lets the owner stay unprivileged: the migration
+# skips an existing group and accepts a runtime login already granted to it.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: shared-rakazo
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: infisical
+  target:
+    name: shared-rakazo
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: rakazo
+        password: "{{ .password }}"
+        host: shared-rw.database.svc.cluster.local
+        port: "5432"
+        dbname: rakazo
+  data:
+    - secretKey: password
+      remoteRef:
+        key: /database/tenants/RAKAZO_PASSWORD
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: shared-rakazo-runtime
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: infisical
+  target:
+    name: shared-rakazo-runtime
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: rakazo_runtime
+        password: "{{ .password }}"
+        host: shared-rw.database.svc.cluster.local
+        port: "5432"
+        dbname: rakazo
+  data:
+    - secretKey: password
+      remoteRef:
+        key: /database/tenants/RAKAZO_RUNTIME_PASSWORD
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: rakazo
+spec:
+  cluster:
+    name: shared
+  name: rakazo
+  login: true
+  databaseRoleReclaimPolicy: retain
+  passwordSecret:
+    name: shared-rakazo
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: rakazo-app
+spec:
+  cluster:
+    name: shared
+  name: rakazo_app
+  login: false
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: rakazo-runtime
+spec:
+  cluster:
+    name: shared
+  name: rakazo_runtime
+  login: true
+  inherit: true
+  inRoles:
+    - rakazo_app
+  databaseRoleReclaimPolicy: retain
+  passwordSecret:
+    name: shared-rakazo-runtime
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: shared-rakazo
+spec:
+  cluster:
+    name: shared
+  name: rakazo
+  owner: rakazo
+  databaseReclaimPolicy: retain

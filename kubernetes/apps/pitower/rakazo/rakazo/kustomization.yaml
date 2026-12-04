@@ -1,0 +1,72 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/kustomization.json
+#
+# Rakazo (github.com/elie222/rakazo): self-hosted bot platform. api, worker and
+# web from one app image, a migration Job run as an ArgoCD hook on every sync,
+# and per-bot computer pods in rakazo-sandboxes (sandboxes.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - externalsecret.yaml
+  - httproute.yaml
+  - proxy-peers.yaml
+  - sandboxes.yaml
+components:
+  - ../../../../components/pvc
+  - ../../../../components/kopiur
+configMapGenerator:
+  - name: pvc-config
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - APP_NAME=rakazo-pvc
+      - CLAIM_NAME=rakazo
+      - STORAGE_SIZE=30Gi
+  - name: kopiur-config
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - APP_NAME=rakazo-kopiur
+      - CLAIM_NAME=rakazo
+  # The computer image must be the release published with the app image in
+  # values.yaml: bump both together. The admission policy is rendered from this
+  # same value.
+  - name: rakazo-computer
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - KUBERNETES_SANDBOX_COMPUTER_IMAGE=ghcr.io/elie222/rakazo/computer:v0.1.6@sha256:2030aa6a1514263860eb046c178b884fbfdb5cb38aaf64320b11ad1f5fde0c85
+replacements:
+  - source:
+      kind: ConfigMap
+      name: rakazo-computer
+      fieldPath: data.KUBERNETES_SANDBOX_COMPUTER_IMAGE
+    targets:
+      - select:
+          kind: ValidatingAdmissionPolicy
+          name: rakazo-computers
+        fieldPaths:
+          - spec.validations.0.expression
+        options:
+          delimiter: "'"
+          index: 1
+patches:
+  # The image runs as uid 1000 (node) and owns its writable paths as such, so
+  # the mover must match to read what the api and worker write 0600.
+  - target:
+      kind: SnapshotPolicy
+      name: rakazo-kopiur
+    patch: |
+      - op: replace
+        path: /spec/mover/securityContext/runAsUser
+        value: 1000
+      - op: replace
+        path: /spec/mover/securityContext/runAsGroup
+        value: 1000
+helmCharts:
+  - name: app-template
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    version: 5.3.0
+    releaseName: rakazo
+    namespace: rakazo
+    valuesFile: values.yaml

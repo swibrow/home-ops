@@ -1,0 +1,22 @@
+---
+# Sign-in is Kanidm SSO only (password login disabled in values.yaml), so the
+# route is public. Everything goes through web, which proxies /api to the API
+# and /novnc/session/* to computer pods after checking its screen capability.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: rakazo
+spec:
+  hostnames:
+    - rakazo.wibrow.dev
+  parentRefs:
+    - name: envoy-external
+      namespace: networking
+      sectionName: https
+  rules:
+    - backendRefs:
+        - name: rakazo-web
+          port: 5173
+      timeouts:
+        request: 0s

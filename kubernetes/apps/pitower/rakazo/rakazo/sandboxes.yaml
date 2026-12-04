@@ -1,0 +1,198 @@
+---
+# Bot "computers": one pod per running computer, created by the api and worker
+# through the Kubernetes API (SANDBOX_PROVIDER=kubernetes). Adapted from
+# upstream docs/examples/kubernetes in elie222/rakazo. Bots run arbitrary code
+# in these pods, and pod IPs are routable from the LAN, so the boundary below
+# is what keeps them off the home network and the cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rakazo-sandboxes
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rakazo-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rakazo-computers
+  namespace: rakazo-sandboxes
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [create, get, delete]
+  - apiGroups: [""]
+    resources: [pods/exec]
+    verbs: [create, get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rakazo-computers
+  namespace: rakazo-sandboxes
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: rakazo-computers
+subjects:
+  - kind: ServiceAccount
+    name: rakazo-controller
+    namespace: rakazo
+---
+# Caps every user together; SANDBOX_MAX_COMPUTERS_PER_USER only caps each one.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: rakazo-computers
+  namespace: rakazo-sandboxes
+spec:
+  hard:
+    pods: "2"
+    requests.cpu: "2"
+    requests.memory: 8Gi
+    requests.ephemeral-storage: 4Gi
+---
+# Requests only, no limits (house rule); the quota above needs every pod to
+# carry requests, and the computer pods set none of their own.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: rakazo-computers
+  namespace: rakazo-sandboxes
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: "1"
+        memory: 4Gi
+        ephemeral-storage: 2Gi
+---
+# Ingress only from Rakazo itself (screen and supervisor ports); egress only
+# DNS and public HTTP(S). Private ranges are excluded, which covers the LAN,
+# VLANs, pod and service CIDRs. No IPv6 egress is granted.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rakazo-computers
+  namespace: rakazo-sandboxes
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: rakazo
+      ports:
+        - port: 6080
+          protocol: TCP
+        - port: 6100
+          endPort: 6199
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 0.0.0.0/8
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.0.0.0/24
+              - 192.0.2.0/24
+              - 192.168.0.0/16
+              - 198.18.0.0/15
+              - 198.51.100.0/24
+              - 203.0.113.0/24
+              - 224.0.0.0/3
+      ports:
+        - port: 80
+          protocol: TCP
+        - port: 443
+          protocol: TCP
+---
+# Limits what the controller's credentials can create: the pinned computer
+# image (substituted by kustomization.yaml), one container, no volumes, host
+# namespaces, service-account token, Secret-backed env or privilege.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: rakazo-computers
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: rakazo-sandboxes
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  validations:
+    - expression: object.spec.containers.size() == 1 && object.spec.containers.all(c, c.image in ['COMPUTER_IMAGE'])
+      message: Computer pod exceeds the sandbox boundary
+    - expression: "!has(object.spec.initContainers) && !has(object.spec.ephemeralContainers)"
+      message: Computer pod exceeds the sandbox boundary
+    - expression: has(object.spec.automountServiceAccountToken) && object.spec.automountServiceAccountToken == false
+      message: Computer pod exceeds the sandbox boundary
+    - expression: "!has(object.spec.volumes) || object.spec.volumes.size() == 0"
+      message: Computer pod exceeds the sandbox boundary
+    - expression: "!has(object.spec.hostNetwork) || object.spec.hostNetwork == false"
+      message: Computer pod exceeds the sandbox boundary
+    - expression: "!has(object.spec.hostPID) || object.spec.hostPID == false"
+      message: Computer pod exceeds the sandbox boundary
+    - expression: "!has(object.spec.hostIPC) || object.spec.hostIPC == false"
+      message: Computer pod exceeds the sandbox boundary
+    - expression: "!has(object.spec.serviceAccountName) || object.spec.serviceAccountName == 'default'"
+      message: Computer pod exceeds the sandbox boundary
+    - expression: >-
+        object.spec.containers.all(c, has(c.securityContext) &&
+        c.securityContext.allowPrivilegeEscalation == false &&
+        c.securityContext.capabilities.drop.exists(x, x == 'ALL') &&
+        c.securityContext.seccompProfile.type == 'RuntimeDefault')
+      message: Computer pod exceeds the sandbox boundary
+    - expression: object.spec.containers.all(c, !has(c.envFrom) && (!has(c.env) || c.env.all(e, !has(e.valueFrom))))
+      message: Computer pod exceeds the sandbox boundary
+    - expression: >-
+        !has(object.spec.securityContext) ||
+        ((!has(object.spec.securityContext.runAsUser) || object.spec.securityContext.runAsUser == 1000) &&
+        (!has(object.spec.securityContext.runAsGroup) || object.spec.securityContext.runAsGroup == 1000))
+      message: Computer pod exceeds the sandbox boundary
+    - expression: >-
+        object.spec.containers.all(c,
+        (!has(c.securityContext.runAsUser) || c.securityContext.runAsUser == 1000) &&
+        (!has(c.securityContext.runAsGroup) || c.securityContext.runAsGroup == 1000) &&
+        (!has(c.ports) || c.ports.all(p, !has(p.hostPort) || p.hostPort == 0)))
+      message: Computer pod exceeds the sandbox boundary
+    - expression: >-
+        object.spec.containers.all(c,
+        (!has(c.securityContext.privileged) || c.securityContext.privileged == false) &&
+        (!has(c.securityContext.capabilities.add) || c.securityContext.capabilities.add.size() == 0))
+      message: Computer pod exceeds the sandbox boundary
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: rakazo-computers
+spec:
+  policyName: rakazo-computers
+  validationActions: [Deny]

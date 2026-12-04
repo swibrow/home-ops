@@ -29,4 +29,5 @@ resources:
   - pitwall.yaml
   - propagit.yaml
   - rackrat.yaml
+  - rakazo.yaml
   - rybbit.yaml

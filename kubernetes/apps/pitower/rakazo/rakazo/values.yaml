@@ -1,0 +1,244 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+#
+# Mirrors upstream docs/examples/kubernetes/workloads.yaml. The image runs as
+# uid 1000 (node), not the house 2000: its writable paths are created 0750 for
+# node, and the computer admission policy pins computers to 1000 as well.
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+controllers:
+  # Runs on every sync, before the Deployments (wave 1). Re-running it is a
+  # no-op once the schema is current. RAKAZO_DEPLOYED_MIGRATIONS stays empty,
+  # which conservatively holds back deferred column drops on an existing
+  # database rather than risk dropping something the running release reads.
+  migrate:
+    type: job
+    annotations:
+      argocd.argoproj.io/hook: Sync
+      argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    job:
+      backoffLimit: 1
+    pod:
+      restartPolicy: Never
+    containers:
+      app:
+        image: &image
+          repository: ghcr.io/elie222/rakazo/app
+          tag: v0.1.6@sha256:fb60c6eeed892395f586794928ac8625f1a9553768095f30116d3eb9bd2b5e9a
+        command: [node, dist/cli/migrate-database.js]
+        workingDir: /app/apps/api
+        env:
+          RAKAZO_DEPLOYED_MIGRATIONS: ""
+        envFrom:
+          - secretRef:
+              name: rakazo-db
+        securityContext: &securityContext
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+
+  api:
+    strategy: Recreate
+    annotations: &annotations
+      argocd.argoproj.io/sync-wave: "1"
+      reloader.stakater.com/auto: "true"
+    serviceAccount:
+      name: rakazo-controller
+    pod:
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 60
+    containers:
+      app:
+        image: *image
+        command: [node, --enable-source-maps, dist/index.js]
+        workingDir: /app/apps/api
+        env:
+          # SSO only: with password sign-in off, signup can only come through
+          # Kanidm, whose app_access scope map decides who gets in.
+          AUTH_PASSWORD_ENABLED: "false"
+          SIGNUPS_ENABLED: "true"
+          OIDC_ALLOW_SIGNUP_BYPASS: "true"
+          OIDC_ISSUER: https://idm.wibrow.dev/oauth2/openid/rakazo
+          OIDC_CLIENT_ID: rakazo
+          OIDC_NAME: Kanidm
+          OIDC_CLIENT_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: rakazo-oidc
+                key: OIDC_CLIENT_SECRET
+        envFrom: &apiEnvFrom
+          - configMapRef:
+              name: rakazo-config
+          - configMapRef:
+              name: rakazo-computer
+          - secretRef:
+              name: rakazo-secret
+          - secretRef:
+              name: rakazo-db
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /ready
+                port: 3100
+              periodSeconds: 5
+              timeoutSeconds: 3
+        securityContext: *securityContext
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+
+  worker:
+    strategy: Recreate
+    annotations: *annotations
+    serviceAccount:
+      name: rakazo-controller
+    pod:
+      automountServiceAccountToken: true
+      # Lets running jobs drain before the worker is replaced.
+      terminationGracePeriodSeconds: 3000
+      # Shares the RWO data volume with the api, so it must land on its node.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: rakazo
+                  app.kubernetes.io/controller: api
+    containers:
+      app:
+        image: *image
+        command: [node, --enable-source-maps, dist/index.js]
+        workingDir: /app/apps/worker
+        envFrom: *apiEnvFrom
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: [node, dist/health-check.js]
+              periodSeconds: 15
+              timeoutSeconds: 5
+        securityContext: *securityContext
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+
+  web:
+    strategy: Recreate
+    annotations: *annotations
+    containers:
+      app:
+        image: *image
+        command: [node_modules/.bin/vite, preview, --host, 0.0.0.0, --port, "5173"]
+        workingDir: /app/apps/web
+        env:
+          SCREEN_PROXY_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: rakazo-secret
+                key: SCREEN_PROXY_SECRET
+        envFrom:
+          - configMapRef:
+              name: rakazo-config
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 5173
+              periodSeconds: 5
+        securityContext: *securityContext
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+
+configMaps:
+  config:
+    forceRename: rakazo-config
+    data:
+      NODE_ENV: production
+      DATA_DIR: /data
+      CONTENT_ENCRYPTION: "on"
+      SECRET_STORE: encrypted
+      WAKEUP_DRIVER: graphile
+      AGENT_RUNTIME: pi
+      API_HOST: 0.0.0.0
+      API_PORT: "3100"
+      API_PROXY_TARGET: http://rakazo-api:3100
+      RAKAZO_HOST: rakazo.wibrow.dev
+      BETTER_AUTH_URL: https://rakazo.wibrow.dev
+      WEB_ORIGIN: https://rakazo.wibrow.dev
+      API_URL: https://rakazo.wibrow.dev
+      TRUSTED_PROXIES: rakazo-web-peers.rakazo.svc.cluster.local,rakazo-envoy-external-peers.networking.svc.cluster.local
+      EMAIL_PROVIDER: none
+      SANDBOX_PROVIDER: kubernetes
+      KUBERNETES_SANDBOX_NAMESPACE: rakazo-sandboxes
+      KUBERNETES_SANDBOX_READY_TIMEOUT_MS: "300000"
+      SANDBOX_MAX_COMPUTERS_PER_USER: "2"
+      COMPUTER_MAX_ACTIVE_UNBILLED_MS: "1800000"
+      DB_POOL_MAX: "10"
+      RAYON_NUM_THREADS: "4"
+      # Models through agentgateway (ai/agentgateway), authenticated with the
+      # `rakazo` client key. Ids are its AgentgatewayModel names.
+      RAKAZO_LOCAL_MODELS_URL: http://agentgateway.ai.svc.cluster.local/v1
+      RAKAZO_LOCAL_MODELS: claude-sonnet,claude-opus,claude-haiku,qwen4-35b-local
+      RAKAZO_LOCAL_VISION_MODELS: claude-sonnet,claude-opus,claude-haiku
+      RAKAZO_LOCAL_CONTEXT_WINDOW: "200000"
+      RAKAZO_LOCAL_MAX_TOKENS: "16384"
+      PI_DEFAULT_PROVIDER: local
+      PI_DEFAULT_MODEL: claude-sonnet
+      PI_DEFAULT_CREDENTIALS: host
+
+service:
+  api:
+    controller: api
+    ports:
+      http:
+        port: 3100
+  web:
+    controller: web
+    ports:
+      http:
+        port: 5173
+
+persistence:
+  data:
+    existingClaim: rakazo
+    advancedMounts:
+      api:
+        app:
+          - path: /data
+      worker:
+        app:
+          - path: /data
+  # Keeps earlier builds' assets so open tabs survive a deploy.
+  web-assets:
+    type: persistentVolumeClaim
+    forceRename: rakazo-web-assets
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    advancedMounts:
+      web:
+        app:
+          - path: /app/apps/web/asset-archive
