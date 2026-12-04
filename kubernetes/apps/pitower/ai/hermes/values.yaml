@@ -57,7 +57,7 @@ controllers:
         dependsOn: git-sync
         image:
           repository: docker.io/library/alpine
-          tag: "3.24"
+          tag: "3.25"
         envFrom:
           - secretRef:
               name: hermes
