@@ -202,12 +202,12 @@ configMaps:
       # Models through agentgateway (ai/agentgateway), authenticated with the
       # `rakazo` client key. Ids are its AgentgatewayModel names.
       RAKAZO_LOCAL_MODELS_URL: http://agentgateway.ai.svc.cluster.local/v1
-      RAKAZO_LOCAL_MODELS: claude-sonnet,claude-opus,claude-haiku,qwen4-35b-local
-      RAKAZO_LOCAL_VISION_MODELS: claude-sonnet,claude-opus,claude-haiku
+      RAKAZO_LOCAL_MODELS: qwen4-35b-uncensored-local,qwen4-35b-local,claude-sonnet,claude-opus,claude-haiku
+      RAKAZO_LOCAL_VISION_MODELS: qwen4-35b-uncensored-local,qwen4-35b-local,claude-sonnet,claude-opus,claude-haiku
       RAKAZO_LOCAL_CONTEXT_WINDOW: "200000"
       RAKAZO_LOCAL_MAX_TOKENS: "16384"
       PI_DEFAULT_PROVIDER: local
-      PI_DEFAULT_MODEL: claude-sonnet
+      PI_DEFAULT_MODEL: qwen4-35b-uncensored-local
       PI_DEFAULT_CREDENTIALS: host
 
 service:
