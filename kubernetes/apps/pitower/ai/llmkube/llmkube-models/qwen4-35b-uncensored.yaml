@@ -1,0 +1,41 @@
+---
+# Qwen4-35B-A3B abliterated (OrcaRouter, Apache-2.0, released 2026-12-04):
+# abliterated build of Qwen4-35B-A3B (see qwen4-35b.yaml for the architecture
+# and the GPU/CPU layout). Abliteration edits residual-writer tensors only, so
+# the same placement applies, and the base model's mmproj (Unsloth's
+# mmproj-F16.gguf) serves the untouched vision tower; the repo ships none.
+#
+# Gated repo: accept the terms on orcarouter/Qwen4-35B-A3B-abliterated-GGUF
+# with the account behind the token in Infisical /ai/hf/HF_TOKEN
+# (externalsecret-huggingface.yaml). Research/red-team use per the repo terms.
+#
+# Single file, n-gram table included (30.9 GB; Mix-33G is the larger option).
+#
+# Served by llama-router.yaml from router/qwen4-35b-uncensored/ on the model
+# cache PVC, staged by stage-qwen4-35b-uncensored.yaml.
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen4-35b-uncensored
+spec:
+  source: hf://orcarouter/Qwen4-35B-A3B-abliterated-GGUF
+  # Secret key HF_TOKEN, sent as a bearer token to huggingface.co only.
+  sourceSecretRef:
+    name: huggingface
+  files:
+    - Qwen4-35B-A3B-abliterated-Mix-31G.gguf
+  format: gguf
+  quantization: Mix-31G
+  hardware:
+    accelerator: cuda
+    gpu:
+      enabled: true
+      vendor: nvidia
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: llmkube-gpu
+      layers: -1
+  # Downloader/staging init container.
+  resources:
+    cpu: "2"
+    memory: "4Gi"
