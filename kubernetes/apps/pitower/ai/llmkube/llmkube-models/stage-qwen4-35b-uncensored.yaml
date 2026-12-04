@@ -1,11 +1,11 @@
 ---
 # Copies qwen4-35b-uncensored onto the model cache PVC under
-# router/qwen4-35b-uncensored/ (see stage-qwen4-35b.yaml). The repo is gated;
-# until its terms are accepted the download fails and the loop retries (~1h).
+# router/qwen4-35b-uncensored/ (see stage-qwen4-35b.yaml), with parallel range
+# requests (stage/ranged_download.py) since hf download crawled at ~5 MB/s.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: stage-qwen4-35b-uncensored-mix31g
+  name: stage-qwen4-35b-uncensored-ranged
 spec:
   backoffLimit: 3
   template:
@@ -27,34 +27,33 @@ spec:
         - name: download
           image: docker.io/library/python:3.15-slim
           env:
-            - name: HOME
-              value: /tmp
             - name: HF_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: huggingface
                   key: HF_TOKEN
-          command: ["sh", "-c"]
-          args:
-            - |
-              pip install -q --user "huggingface_hub[hf_xet]==2.5.0"
-              # The Xet CDN answers 429 under load; partial files stay on the PVC.
-              n=0
-              until /tmp/.local/bin/hf download orcarouter/Qwen4-35B-A3B-abliterated-GGUF \
-                  Qwen4-35B-A3B-abliterated-Mix-31G.gguf \
-                  --local-dir /model-cache/router/qwen4-35b-uncensored; do
-                n=$((n+1)); [ $n -ge 60 ] && exit 1
-                sleep 60
-              done
-              ls -la /model-cache/router/qwen4-35b-uncensored
+          command:
+            - python3
+            - -I
+            - /scripts/ranged_download.py
+            - orcarouter/Qwen4-35B-A3B-abliterated-GGUF
+            - Qwen4-35B-A3B-abliterated-Mix-31G.gguf
+            - /model-cache/router/qwen4-35b-uncensored
           resources:
             requests:
               cpu: "1"
-              memory: 1Gi
+              # 64 workers each hold a 32 MB chunk in memory.
+              memory: 3Gi
           volumeMounts:
             - name: model-cache
               mountPath: /model-cache
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
       volumes:
         - name: model-cache
           persistentVolumeClaim:
             claimName: llmkube-model-cache
+        - name: scripts
+          configMap:
+            name: stage-scripts

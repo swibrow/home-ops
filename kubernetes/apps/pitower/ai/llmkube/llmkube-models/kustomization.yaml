@@ -39,3 +39,9 @@ configMapGenerator:
   - name: llama-router-metrics
     files:
       - llama-router-metrics/exporter.py
+  # Fixed name: a hash change would edit the Job's immutable pod template.
+  - name: stage-scripts
+    files:
+      - stage/ranged_download.py
+    options:
+      disableNameSuffixHash: true
