@@ -79,3 +79,31 @@ spec:
       url: http://otel-collector.monitoring.svc.cluster.local:4318
       protocol: HTTP
       path: /v1/traces
+---
+# A request without a model gets `local`; the model router otherwise rejects it
+# with 400 missing_model. PreRouting, so it runs before the router picks a
+# backend. Only small JSON bodies are parsed: request.body is buffered up to
+# 2 MiB before LLM processing, and a larger body would fail the expression.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: agentgateway-default-model
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+  traffic:
+    phase: PreRouting
+    transformation:
+      conditional:
+        - condition: >-
+            request.method == "POST" &&
+            "content-type" in request.headers &&
+            request.headers["content-type"].startsWith("application/json") &&
+            "content-length" in request.headers &&
+            int(request.headers["content-length"]) < 1048576 &&
+            !("model" in json(request.body))
+          policy:
+            request:
+              body: 'toJson(json(request.body).merge({"model": "local"}))'

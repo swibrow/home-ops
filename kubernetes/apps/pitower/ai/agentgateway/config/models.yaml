@@ -421,7 +421,8 @@ spec:
       - field: experimental_speed_projection
         expression: "true"
 ---
-# Stable alias for the current in-cluster chat model.
+# Stable alias for the current in-cluster chat model, and the model a request
+# without one gets (policy.yaml, agentgateway-default-model).
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
@@ -437,7 +438,7 @@ spec:
   policies:
     transformations:
       - field: model
-        expression: '"qwen38-27b-abliterated"'
+        expression: '"qwen4-35b-uncensored"'
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
