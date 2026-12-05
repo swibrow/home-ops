@@ -98,6 +98,7 @@ spec:
                             type: string
                           type: object
                         name:
+                          maxLength: 63
                           type: string
                       type: object
                     spec:
@@ -191,8 +192,18 @@ spec:
                   required:
                   - spec
                   type: object
+                  x-kubernetes-validations:
+                  - message: metadata.name must not be empty
+                    rule: has(self.metadata) && has(self.metadata.name) && size(self.metadata.name)
+                      > 0
+                maxItems: 128
                 type: array
                 x-kubernetes-list-type: atomic
+                x-kubernetes-validations:
+                - message: volumeClaimTemplates names must be unique
+                  rule: self.all(a, !has(a.metadata) || !has(a.metadata.name) || self.exists_one(b,
+                    has(b.metadata) && has(b.metadata.name) && b.metadata.name ==
+                    a.metadata.name))
               warmPoolRef:
                 properties:
                   name:
@@ -297,6 +308,12 @@ spec:
                 - Allowed
                 - Overrides
                 - Disallowed
+                type: string
+              failedPodPolicy:
+                default: Retain
+                enum:
+                - Retain
+                - Recreate
                 type: string
               networkPolicy:
                 properties:
@@ -4422,6 +4439,7 @@ spec:
                             type: string
                           type: object
                         name:
+                          maxLength: 63
                           type: string
                       type: object
                     spec:
@@ -4515,8 +4533,18 @@ spec:
                   required:
                   - spec
                   type: object
+                  x-kubernetes-validations:
+                  - message: metadata.name must not be empty
+                    rule: has(self.metadata) && has(self.metadata.name) && size(self.metadata.name)
+                      > 0
+                maxItems: 128
                 type: array
                 x-kubernetes-list-type: atomic
+                x-kubernetes-validations:
+                - message: volumeClaimTemplates names must be unique
+                  rule: self.all(a, !has(a.metadata) || !has(a.metadata.name) || self.exists_one(b,
+                    has(b.metadata) && has(b.metadata.name) && b.metadata.name ==
+                    a.metadata.name))
               volumeClaimTemplatesPolicy:
                 default: Disallowed
                 enum:
@@ -4558,6 +4586,10 @@ spec:
     - jsonPath: .spec.replicas
       name: Desired
       type: integer
+    - jsonPath: .spec.sandboxTemplateRef.name
+      name: Template
+      priority: 1
+      type: string
     - jsonPath: .metadata.creationTimestamp
       name: Age
       type: date
@@ -4573,6 +4605,10 @@ spec:
             type: object
           spec:
             properties:
+              readinessGracePeriodSeconds:
+                format: int32
+                minimum: 30
+                type: integer
               replicas:
                 default: 1
                 format: int32
@@ -4737,7 +4773,9 @@ spec:
         args:
         - "--leader-elect=true"
         - "--extensions"
-        # Uncomment to serve metrics over HTTPS with a TLS profile:
+        # Uncomment to serve metrics over HTTPS with a TLS profile.
+        # When enabling, also change the Service port and containerPort
+        # from 8080 to 8443.
         # - "--metrics-secure-serving"
         # - "--metrics-bind-address=:8443"
         # - "--metrics-cert-dir=/etc/metrics-certs"
@@ -4745,7 +4783,7 @@ spec:
         # - "--tls-cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384"
         ports:
         - name: metrics
-          containerPort: 8080
+          containerPort: 8080   # Change to 8443 when --metrics-secure-serving is enabled.
           protocol: TCP
         - name: healthz
           containerPort: 8081
