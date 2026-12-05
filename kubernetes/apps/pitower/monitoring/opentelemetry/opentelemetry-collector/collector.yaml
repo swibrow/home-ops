@@ -44,8 +44,9 @@ spec:
           insecure: true
       prometheus:
         endpoint: 0.0.0.0:8889
-        resource_to_telemetry_conversion:
-          enabled: true
+        resource_constant_labels:
+          included:
+            - "*"
       otlphttp/victorialogs:
         logs_endpoint: http://victoria-logs.monitoring.svc.cluster.local:9428/insert/opentelemetry/v1/logs
         tls:
