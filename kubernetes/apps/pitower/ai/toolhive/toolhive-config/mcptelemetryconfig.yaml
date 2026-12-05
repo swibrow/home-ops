@@ -1,12 +1,14 @@
----
-# Prometheus metrics for every MCPServer proxy and both vMCPs, served on the
-# dedicated diagnostics port (9464) only, so the netpol-locked MCP ports stay
-# MCP-only. Scraped by podmonitor.yaml.
 apiVersion: toolhive.stacklok.dev/v1beta1
 kind: MCPTelemetryConfig
 metadata:
   name: toolhive-metrics
 spec:
-  prometheus:
+  openTelemetry:
     enabled: true
-    metricsOnTransportPort: false
+    endpoint: otel-collector.monitoring.svc.cluster.local:4318
+    insecure: true
+    metrics:
+      enabled: true
+    tracing:
+      enabled: true
+      samplingRate: "1.0"

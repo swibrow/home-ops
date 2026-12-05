@@ -35,7 +35,6 @@ resources:
   - cronjob-github-token.yaml
   - networkpolicy.yaml
   - mcptelemetryconfig.yaml
-  - podmonitor.yaml
 
 patches:
   - target:
