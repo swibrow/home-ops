@@ -19,7 +19,7 @@ just kanidm oidc-client <name> <landing-url> [callback-url] [group]
 just kanidm oidc-secret <name> <infisical-path> <SECRET_KEY>
 ```
 
-`oidc-client` creates the client if it does not exist, adds the redirect URL (default `<landing-url>/oauth2/callback`, the Envoy Gateway one; app-native clients pass their own), and maps the group (default `app_access`, the group every app uses) to the `openid profile email` scopes. It is safe to re-run. `oidc-secret` pipes `kanidm system oauth2 show-basic-secret` straight into `just infisical set`, so the secret never lands on the terminal.
+`oidc-client` creates the client if it does not exist, adds the redirect URL (default `<landing-url>/oauth2/callback`, the Envoy Gateway one; app-native clients pass their own), and maps the group (default `app_access`, the group every app uses) to the `openid profile email` scopes. It also sets the client's refresh-token lifetime to 30 days. It is safe to re-run. `oidc-secret` pipes `kanidm system oauth2 show-basic-secret` straight into `just infisical set`, so the secret never lands on the terminal.
 
 ## Worked example: the agentgateway UI
 
@@ -43,6 +43,10 @@ just k8s es-sync ai agentgateway-ui-oidc
 ```
 
 Then open <https://agentgateway.wibrow.dev/ui/>: Envoy redirects to Kanidm, and after login the dashboard shows the models, routes and policies from the live gateway dump.
+
+## Session length
+
+Kanidm's refresh tokens default to 16 hours, renewed on each use, so an app or MCP client left idle overnight has to log in again. Every client is set to 30 days (`kanidm system oauth2 set-refresh-token-expiry <name> 2592000`), matching the 30-day login session that the `app_access` account policy allows (`authsession_expiry`). A refresh token only works while that login session exists, so the shorter of the two wins. Access tokens stay short (Kanidm doesn't let you change them) and are renewed silently.
 
 ## Checks
 

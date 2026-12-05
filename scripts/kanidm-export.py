@@ -144,6 +144,9 @@ def export_oauth2():
             emit(f"kanidm system oauth2 disable-strict-redirect-url {shlex.quote(name)}")
         if not bool_attr(c, "oauth2_consent_prompt_enable"):
             emit(f"kanidm system oauth2 disable-consent-prompt {shlex.quote(name)}")
+        refresh = first(c, "oauth2_refresh_token_expiry")
+        if refresh is not None:
+            emit(f"kanidm system oauth2 set-refresh-token-expiry {shlex.quote(name)} {shlex.quote(str(refresh))}")
         emit()
 
 

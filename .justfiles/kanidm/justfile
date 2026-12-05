@@ -16,7 +16,8 @@ oidc-client name url callback=(url + "/oauth2/callback") group="app_access":
     fi
     kanidm system oauth2 add-redirect-url {{ name }} {{ callback }}
     kanidm system oauth2 update-scope-map {{ name }} {{ group }} openid profile email
-    kanidm system oauth2 get {{ name }} 2>/dev/null | grep -E '^(name|oauth2_rs_origin|oauth2_rs_scope_map):'
+    kanidm system oauth2 set-refresh-token-expiry {{ name }} 2592000
+    kanidm system oauth2 get {{ name }} 2>/dev/null | grep -E '^(name|oauth2_rs_origin|oauth2_rs_scope_map|oauth2_refresh_token_expiry):'
 
 # Copy a client's basic secret into Infisical, e.g. `just kanidm oidc-secret agentgateway /ai/agentgateway UI_OIDC_CLIENT_SECRET`
 oidc-secret name path key:
