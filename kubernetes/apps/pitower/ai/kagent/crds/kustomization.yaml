@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/kustomization.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+commonAnnotations:
+  argocd.argoproj.io/sync-wave: "-2"
+
+# The substrate-crds chart ships no values.yaml, which kustomize's Helm
+# inflator cannot render, so its three plain CRDs come from the release tag.
+resources:
+  - namespaces.yaml
+  - https://raw.githubusercontent.com/kagent-dev/substrate/v1.0.1/charts/substrate-crds/templates/ate.dev_csidriverconfigs.yaml
+  - https://raw.githubusercontent.com/kagent-dev/substrate/v1.0.1/charts/substrate-crds/templates/ate.dev_sandboxconfigs.yaml
+  - https://raw.githubusercontent.com/kagent-dev/substrate/v1.0.1/charts/substrate-crds/templates/ate.dev_workerpools.yaml
+
+helmCharts:
+  - name: kagent-crds
+    repo: oci://ghcr.io/kagent-dev/kagent/helm
+    version: 1.0.1
+    releaseName: kagent-crds
+    namespace: kagent
+    includeCRDs: true

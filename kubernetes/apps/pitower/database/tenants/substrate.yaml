@@ -1,0 +1,138 @@
+---
+# substrate (ai/kagent) wants the layout of its setup.sql: NOLOGIN substrate_owner
+# (owns the schema, runs migrations) and substrate_readwrite roles, each reached
+# through a NOINHERIT login that SET ROLEs on connect. The schema grants CNPG
+# cannot declare run from ai/kagent/bootstrap/database.yaml.
+#
+# Passwords are generated in-cluster, once (refreshInterval 0); nothing outside
+# the cluster uses these logins. See miniflux.yaml for the secret shape.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/generators.external-secrets.io/password_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: ai-substrate
+spec:
+  length: 40
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ai-substrate-owner
+spec:
+  refreshInterval: "0"
+  target:
+    name: ai-substrate-owner
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: substrate_owner_user
+        password: "{{ .password }}"
+        host: ai-rw.database.svc.cluster.local
+        port: "5432"
+        dbname: substrate
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: ai-substrate
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ai-substrate-readwrite
+spec:
+  refreshInterval: "0"
+  target:
+    name: ai-substrate-readwrite
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: substrate_readwrite_user
+        password: "{{ .password }}"
+        host: ai-rw.database.svc.cluster.local
+        port: "5432"
+        dbname: substrate
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: ai-substrate
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: substrate-owner
+spec:
+  cluster:
+    name: ai
+  name: substrate_owner
+  login: false
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: substrate-owner-user
+spec:
+  cluster:
+    name: ai
+  name: substrate_owner_user
+  login: true
+  inherit: false
+  inRoles:
+    - substrate_owner
+  databaseRoleReclaimPolicy: retain
+  passwordSecret:
+    name: ai-substrate-owner
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: substrate-readwrite
+spec:
+  cluster:
+    name: ai
+  name: substrate_readwrite
+  login: false
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: substrate-readwrite-user
+spec:
+  cluster:
+    name: ai
+  name: substrate_readwrite_user
+  login: true
+  inherit: false
+  inRoles:
+    - substrate_readwrite
+  databaseRoleReclaimPolicy: retain
+  passwordSecret:
+    name: ai-substrate-readwrite
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: ai-substrate
+spec:
+  cluster:
+    name: ai
+  name: substrate
+  owner: substrate_owner
+  schemas:
+    - name: substrate
+      owner: substrate_owner
+  databaseReclaimPolicy: retain

@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/kustomization.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ate-system
+
+commonAnnotations:
+  argocd.argoproj.io/sync-wave: "2"
+
+helmCharts:
+  - name: substrate
+    repo: oci://ghcr.io/kagent-dev/substrate/helm
+    version: 1.0.1
+    releaseName: substrate
+    namespace: ate-system
+    valuesFile: values.yaml
+
+# The chart leaves the snapshot store on the default class (ceph-block).
+patches:
+  - target:
+      kind: PersistentVolumeClaim
+      name: rustfs-data
+    patch: |
+      - op: add
+        path: /spec/storageClassName
+        value: openebs-hostpath

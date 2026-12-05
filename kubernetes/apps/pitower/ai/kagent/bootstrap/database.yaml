@@ -1,0 +1,210 @@
+---
+# Owner (migrations) and read/write (runtime) logins for substrate, from the
+# tenant Secrets in database/tenants/substrate.yaml. substrate runs SET ROLE
+# substrate_owner / substrate_readwrite on each connection.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: substrate-db
+  namespace: ate-system
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: cnpg-secrets-database
+  target:
+    name: substrate-db
+    template:
+      data:
+        ownerConnectionString: "postgres://{{ .owner_user }}:{{ .owner_password }}@{{ .host }}:{{ .port }}/{{ .dbname }}?sslmode=require"
+        readWriteConnectionString: "postgres://{{ .readwrite_user }}:{{ .readwrite_password }}@{{ .host }}:{{ .port }}/{{ .dbname }}?sslmode=require"
+  data:
+    - secretKey: owner_user
+      remoteRef:
+        key: ai-substrate-owner
+        property: username
+    - secretKey: owner_password
+      remoteRef:
+        key: ai-substrate-owner
+        property: password
+    - secretKey: readwrite_user
+      remoteRef:
+        key: ai-substrate-readwrite
+        property: username
+    - secretKey: readwrite_password
+      remoteRef:
+        key: ai-substrate-readwrite
+        property: password
+    - secretKey: host
+      remoteRef:
+        key: ai-substrate-owner
+        property: host
+    - secretKey: port
+      remoteRef:
+        key: ai-substrate-owner
+        property: port
+    - secretKey: dbname
+      remoteRef:
+        key: ai-substrate-owner
+        property: dbname
+---
+# The schema grants of substrate's setup.sql that CNPG's Database CR cannot
+# declare. They must exist before the first migration so tables created by
+# substrate_owner are usable by substrate_readwrite. Idempotent; runs on every sync.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: substrate-db-grants
+  namespace: ate-system
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 2000
+        runAsGroup: 2000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: psql
+          image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+          command:
+            - psql
+            - $(DATABASE_URL)
+            - --set=ON_ERROR_STOP=1
+            - --command
+            - |
+              SET ROLE substrate_owner;
+              REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+              REVOKE ALL ON SCHEMA substrate FROM PUBLIC;
+              GRANT USAGE ON SCHEMA substrate TO substrate_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA substrate GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO substrate_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA substrate GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO substrate_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA substrate GRANT EXECUTE ON ROUTINES TO substrate_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA substrate GRANT USAGE ON TYPES TO substrate_readwrite;
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: substrate-db
+                  key: ownerConnectionString
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+---
+# Owner (migrations) and read/write (runtime) logins for kagent, from the
+# tenant Secrets in database/tenants/kagent.yaml. kagent runs SET ROLE
+# kagent_owner / kagent_readwrite on each connection.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kagent-db
+  namespace: kagent
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: cnpg-secrets-database
+  target:
+    name: kagent-db
+    template:
+      data:
+        ownerConnectionString: "postgres://{{ .owner_user }}:{{ .owner_password }}@{{ .host }}:{{ .port }}/{{ .dbname }}?sslmode=require"
+        readWriteConnectionString: "postgres://{{ .readwrite_user }}:{{ .readwrite_password }}@{{ .host }}:{{ .port }}/{{ .dbname }}?sslmode=require"
+  data:
+    - secretKey: owner_user
+      remoteRef:
+        key: ai-kagent-owner
+        property: username
+    - secretKey: owner_password
+      remoteRef:
+        key: ai-kagent-owner
+        property: password
+    - secretKey: readwrite_user
+      remoteRef:
+        key: ai-kagent-readwrite
+        property: username
+    - secretKey: readwrite_password
+      remoteRef:
+        key: ai-kagent-readwrite
+        property: password
+    - secretKey: host
+      remoteRef:
+        key: ai-kagent-owner
+        property: host
+    - secretKey: port
+      remoteRef:
+        key: ai-kagent-owner
+        property: port
+    - secretKey: dbname
+      remoteRef:
+        key: ai-kagent-owner
+        property: dbname
+---
+# The schema grants of kagent's setup.sql that CNPG's Database CR cannot
+# declare. They must exist before the first migration so tables created by
+# kagent_owner are usable by kagent_readwrite. Idempotent; runs on every sync.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kagent-db-grants
+  namespace: kagent
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 2000
+        runAsGroup: 2000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: psql
+          image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+          command:
+            - psql
+            - $(DATABASE_URL)
+            - --set=ON_ERROR_STOP=1
+            - --command
+            - |
+              SET ROLE kagent_owner;
+              REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+              REVOKE ALL ON SCHEMA kagent FROM PUBLIC;
+              GRANT USAGE ON SCHEMA kagent TO kagent_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA kagent GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO kagent_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA kagent GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO kagent_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA kagent GRANT EXECUTE ON ROUTINES TO kagent_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA kagent GRANT USAGE ON TYPES TO kagent_readwrite;
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: kagent-db
+                  key: ownerConnectionString
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi

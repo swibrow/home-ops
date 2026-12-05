@@ -1,0 +1,59 @@
+---
+# Values the `kagent install` CLI passes (go/core/pkg/install/plan.go), with
+# PostgreSQL on the CNPG `ai` cluster and models through agentgateway.
+controller:
+  # mTLS client certificate for the Substrate API server and router.
+  substrateClientCertificate:
+    enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits: null
+
+database:
+  postgres:
+    ownerConnectionStringSecretRef:
+      name: kagent-db
+      key: ownerConnectionString
+    readWriteConnectionStringSecretRef:
+      name: kagent-db
+      key: readWriteConnectionString
+
+config:
+  substrate:
+    apiEndpoint: dns:///api.ate-system.svc:443
+    routerUrl: https://atenet-router.ate-system.svc:443
+
+# The kagent-default, codex-default and claude-default Harnesses, all on the
+# WorkerPool below. Snapshots go to the substrate release's RustFS bucket.
+harnesses:
+  enabled: true
+
+substrateWorkerPool:
+  create: true
+  workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1
+
+# Default ModelConfig. Model endpoints must be full DNS names: Substrate's
+# egress policy only resolves hostnames it allows. The key is injected by the
+# egress gateway and never enters the sandbox.
+providers:
+  default: openAI
+  openAI:
+    provider: OpenAI
+    model: local
+    apiKeySecretRef: kagent-agentgateway
+    apiKeySecretKey: OPENAI_API_KEY
+    config:
+      baseUrl: http://agentgateway.ai.svc.cluster.local/v1
+
+ui:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits: null
+
+# The bundled k8s/helm/istio MCP tool server; agents are added by hand.
+kagent-tools:
+  enabled: false

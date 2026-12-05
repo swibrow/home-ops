@@ -21,6 +21,7 @@ resources:
   - ghostfolio.yaml
   - goat.yaml
   - house-hunter.yaml
+  - kagent.yaml
   - memini.yaml
   - miniflux.yaml
   - mlflow.yaml
@@ -31,3 +32,4 @@ resources:
   - rackrat.yaml
   - rakazo.yaml
   - rybbit.yaml
+  - substrate.yaml

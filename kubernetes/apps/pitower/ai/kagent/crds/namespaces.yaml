@@ -1,0 +1,33 @@
+---
+# Substrate's gVisor workers run unprivileged but need seccomp and AppArmor
+# Unconfined plus extra capabilities, and atelet mounts host paths, so all three
+# namespaces are PSA privileged like the ones ArgoCD creates.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ate-system
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: podcertificate-controller-system
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
+---
+# ate.dev/api-access admits the kagent controller through the Substrate API
+# server's ingress NetworkPolicy.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kagent
+  labels:
+    ate.dev/api-access: "true"
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged

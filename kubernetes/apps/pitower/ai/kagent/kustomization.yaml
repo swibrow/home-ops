@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/kustomization.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Single ArgoCD app (pitower-ai-kagent): kagent v1 runs every agent session as
+# an Agent Substrate actor in a gVisor sandbox, so Substrate ships with it.
+# Waves replace the `kagent install` CLI's ordering:
+#   -2 crds       namespaces and the Substrate + kagent CRDs
+#   -1 bootstrap  CA/JWT signing pools (Sync hook Job), database credentials
+#    0 podcert    pod certificate signers; everything below mounts their certs
+#    1 atelet     node agent, must be upgraded before the API server
+#    2 substrate  API server, router, egress gateway, RustFS snapshots
+#    3 kagent     controller, UI, WorkerPool and default Harnesses
+# Needs the ClusterTrustBundle, ClusterTrustBundleProjection and
+# PodCertificateRequest feature gates (talos/pitower, beta in 1.36).
+resources:
+  - crds
+  - bootstrap
+  - podcert
+  - atelet
+  - substrate
+  - kagent

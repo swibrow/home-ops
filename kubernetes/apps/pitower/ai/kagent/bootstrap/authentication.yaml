@@ -1,0 +1,15 @@
+---
+# Lets the Substrate API server accept Kubernetes service account tokens. The
+# issuer is pitower's public one (Talos service-account-issuer), whose
+# discovery document and JWKS are served from GitHub, so no CA file is needed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ate-api-authentication
+  namespace: ate-system
+data:
+  authentication.yaml: |
+    jwtProviders:
+    - name: kubernetes
+      issuer: https://raw.githubusercontent.com/swibrow/home-ops/main/pitower/kubernetes
+      audiences: [api.ate-system.svc]

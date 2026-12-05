@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/kustomization.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: podcertificate-controller-system
+
+commonAnnotations:
+  argocd.argoproj.io/sync-wave: "0"
+
+# Signs PodCertificateRequests for Substrate's service DNS, pod identity and
+# PostgreSQL signers and publishes their ClusterTrustBundles. One per cluster.
+helmCharts:
+  - name: substrate-podcert
+    repo: oci://ghcr.io/kagent-dev/substrate/helm
+    version: 1.0.1
+    releaseName: substrate-podcert
+    namespace: podcertificate-controller-system
+    valuesInline:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits: null

@@ -1,0 +1,81 @@
+---
+# Values the `kagent install` CLI passes (go/core/pkg/install/plan.go), with
+# PostgreSQL on the CNPG `ai` cluster instead of its bundled pod.
+atelet:
+  # Installed by the substrate-atelet release (../atelet).
+  enabled: false
+
+preview:
+  - PerTemplateSnapshotLocation
+  - GoldenEgressPolicy
+
+postgres:
+  readWriteConnectionStringSecretRef:
+    name: substrate-db
+    key: readWriteConnectionString
+  ownerConnectionStringSecretRef:
+    name: substrate-db
+    key: ownerConnectionString
+
+ateApi:
+  authorization:
+    bootstrapOwners:
+      - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+      - system:serviceaccount:ate-system:ate-client
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits: null
+
+# Only the kagent controller may reach actors; it fronts them with its A2A gateway.
+atenetRouter:
+  ingressAllowedSPIFFEIDs:
+    - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+  agentgateway:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits: null
+
+atenetEgress:
+  agentgateway:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits: null
+
+# Actors in the kagent atespace may have Secrets from the kagent namespace
+# (model API keys) injected into their egress, never read in the sandbox.
+credentialProvider:
+  namespacePolicies:
+    - atespace: kagent
+      allowedNamespaces: [kagent]
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits: null
+
+ateController:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits: null
+
+rustfs:
+  storageSize: 20Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits: null
+  bucketInit:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits: null

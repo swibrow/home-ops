@@ -1,0 +1,114 @@
+---
+# Creates the signing pools Substrate and its pod certificate controller mount
+# (the `kagent install` CLI does this imperatively). A Sync hook, so it reruns
+# on every sync and fills in anything missing; existing Secrets are never
+# touched, and ArgoCD does not track or prune them.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: signing-pools
+  namespace: ate-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: signing-pools
+  namespace: ate-system
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: signing-pools
+  namespace: ate-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: signing-pools
+subjects:
+  - kind: ServiceAccount
+    name: signing-pools
+    namespace: ate-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: signing-pools
+  namespace: podcertificate-controller-system
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: signing-pools
+  namespace: podcertificate-controller-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: signing-pools
+subjects:
+  - kind: ServiceAccount
+    name: signing-pools
+    namespace: ate-system
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: signing-pools
+  namespace: ate-system
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      serviceAccountName: signing-pools
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 2000
+        runAsGroup: 2000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: generate
+          image: docker.io/alpine/openssl:3.5.10
+          command: ["sh", "/scripts/generate.sh"]
+          securityContext: &securityContext
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources: &resources
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          volumeMounts: &volumeMounts
+            - name: scripts
+              mountPath: /scripts
+            - name: work
+              mountPath: /work
+      containers:
+        - name: store
+          image: docker.io/alpine/k8s:1.37.3
+          command: ["sh", "/scripts/store.sh"]
+          env:
+            - name: HOME
+              value: /work
+          securityContext: *securityContext
+          resources: *resources
+          volumeMounts: *volumeMounts
+      volumes:
+        - name: scripts
+          configMap:
+            name: signing-pools
+        - name: work
+          emptyDir:
+            medium: Memory
