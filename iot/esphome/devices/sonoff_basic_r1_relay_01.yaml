@@ -6,8 +6,14 @@ esp8266:
   board: esp01_1m
 
 wifi:
-  ssid: foo
-  password: bar
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  ap:
+    ssid: "Sonoff Relay 01 Fallback"
+    password: !secret sonoff_relay_01_ap_password
+
+captive_portal:
 
 api:
 
