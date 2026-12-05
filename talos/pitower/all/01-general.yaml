@@ -22,6 +22,11 @@ config:
   # Note a kubelet restart resets tracked image age, so after any node
   # reboot the full week must elapse again before anything qualifies.
   imageMaximumGCAge: 168h
+  # Projected podCertificate and clusterTrustBundle volumes for Agent
+  # Substrate; the apiserver enables the same gates (control-plane/01-cluster.yaml).
+  featureGates:
+    ClusterTrustBundleProjection: true
+    PodCertificateRequest: true
 # /var/mnt/extra (openebs-hostpath basePath) used to be a kubelet extraMount.
 # 1.14 dropped extraMounts; /var/mnt is bind-mounted into the kubelet by
 # default, which is also how Sidero documents local-path provisioners now.
