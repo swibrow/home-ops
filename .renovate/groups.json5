@@ -52,6 +52,17 @@
       separateMinorPatch: true,
     },
     {
+      description: "ToolHive operator and CRDs, weekly: every release rolls the vMCPs",
+      groupName: "ToolHive",
+      matchPackageNames: ["toolhive-operator", "toolhive-operator-crds"],
+      matchDatasources: ["helm", "docker"],
+      schedule: ["* 0-5 * * 1"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      separateMinorPatch: false,
+    },
+    {
       description: "Group all GitHub Actions patch updates",
       groupName: "github-actions",
       matchManagers: ["github-actions"],
