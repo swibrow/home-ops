@@ -34,3 +34,15 @@ resources:
   - generator-github.yaml
   - cronjob-github-token.yaml
   - networkpolicy.yaml
+  - mcptelemetryconfig.yaml
+  - podmonitor.yaml
+
+patches:
+  - target:
+      group: toolhive.stacklok.dev
+      kind: (MCPServer|VirtualMCPServer)
+    patch: |-
+      - op: add
+        path: /spec/telemetryConfigRef
+        value:
+          name: toolhive-metrics
