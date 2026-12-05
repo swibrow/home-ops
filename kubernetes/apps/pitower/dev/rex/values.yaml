@@ -3,6 +3,8 @@ controllers:
     type: statefulset
     replicas: 1
     pod:
+      # rex-sandbox (dotfiles) uses this token for herdr-sandbox/claude/rbac.yaml.
+      automountServiceAccountToken: true
       securityContext:
         runAsUser: 1001
         runAsGroup: 1001

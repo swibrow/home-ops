@@ -1,7 +1,8 @@
 ---
-# The herdr agent-sandbox plugin runs inside the dev/herdr pod: it creates a
-# SandboxClaim per session, finds the claimed pod, execs the session script and
-# deletes the claim when the session ends.
+# The herdr agent-sandbox plugin (dev/herdr pod) and rex-sandbox (dotfiles, run
+# in the dev/rex pod) create a SandboxClaim per session, find the claimed pod,
+# exec the session script and delete the claim when the session ends. kubectl
+# exec reads the pod before exec, hence get on pods.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -15,7 +16,7 @@ rules:
     verbs: ["get"]
   - apiGroups: [""]
     resources: ["pods"]
-    verbs: ["list"]
+    verbs: ["get", "list"]
   - apiGroups: [""]
     resources: ["pods/exec"]
     verbs: ["create", "get"]
@@ -31,4 +32,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: herdr
+    namespace: dev
+  - kind: ServiceAccount
+    name: rex
     namespace: dev
