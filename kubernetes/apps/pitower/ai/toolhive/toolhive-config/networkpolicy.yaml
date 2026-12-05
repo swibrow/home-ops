@@ -32,7 +32,6 @@ spec:
           - terraform
           - context7
           - database-toolbox
-          - victorialogs
           - excalidraw
           - browser
   policyTypes:
@@ -75,7 +74,6 @@ spec:
           - terraform
           - context7
           - database-toolbox
-          - victorialogs
           - excalidraw
           - browser
           - paperless
@@ -99,7 +97,6 @@ spec:
                   - terraform
                   - context7
                   - database-toolbox
-                  - victorialogs
                   - excalidraw
                   - browser
                   - paperless

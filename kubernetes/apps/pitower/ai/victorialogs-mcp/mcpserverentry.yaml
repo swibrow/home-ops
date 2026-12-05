@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://kube-schemas.pages.dev/toolhive.stacklok.dev/mcpserverentry_v1beta1.json
+# Registers the server with the mcp-tools group without a ToolHive proxy pod.
+# The name is the vMCP tool prefix, so tools stay victorialogs_*.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServerEntry
+metadata:
+  name: victorialogs
+spec:
+  groupRef:
+    name: mcp-tools
+  remoteUrl: http://victorialogs-mcp.ai.svc.cluster.local:8081/mcp
+  transport: streamable-http
+  allowPrivateEndpoint: true

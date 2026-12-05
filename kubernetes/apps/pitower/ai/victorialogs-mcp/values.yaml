@@ -1,0 +1,48 @@
+# VictoriaLogs MCP server: read-only LogsQL against monitoring/victoria-logs plus
+# the VictoriaLogs docs embedded in the binary. Runs without a ToolHive proxy;
+# the vMCPs reach it through mcpserverentry.yaml and enforce auth at their edge.
+controllers:
+  victorialogs:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/victoriametrics/mcp-victorialogs
+          tag: v1.11.0
+        env:
+          VL_INSTANCE_ENTRYPOINT: http://victoria-logs.monitoring.svc.cluster.local:9428
+          MCP_SERVER_MODE: http
+          MCP_LISTEN_ADDR: ":8081"
+          MCP_LOG_FORMAT: json
+        probes:
+          liveness: &probe
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 8081
+              periodSeconds: 30
+          readiness: *probe
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 128Mi
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 2000
+    runAsGroup: 2000
+    seccompProfile:
+      type: RuntimeDefault
+
+service:
+  app:
+    controller: victorialogs
+    ports:
+      http:
+        port: 8081
