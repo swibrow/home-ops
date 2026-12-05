@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://kube-schemas.pages.dev/toolhive.stacklok.dev/mcpserverentry_v1beta1.json
+# Registers the server with the mcp-tools group without a ToolHive proxy pod.
+# The name is the vMCP tool prefix, so tools stay excalidraw_*.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServerEntry
+metadata:
+  name: excalidraw
+spec:
+  groupRef:
+    name: mcp-tools
+  remoteUrl: http://excalidraw-mcp.ai.svc.cluster.local:3001/mcp
+  transport: streamable-http
+  allowPrivateEndpoint: true

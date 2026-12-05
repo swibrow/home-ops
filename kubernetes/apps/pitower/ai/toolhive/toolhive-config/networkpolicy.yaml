@@ -32,7 +32,6 @@ spec:
           - terraform
           - context7
           - database-toolbox
-          - excalidraw
           - browser
   policyTypes:
     - Ingress
@@ -74,7 +73,6 @@ spec:
           - terraform
           - context7
           - database-toolbox
-          - excalidraw
           - browser
           - paperless
   policyTypes:
@@ -97,7 +95,6 @@ spec:
                   - terraform
                   - context7
                   - database-toolbox
-                  - excalidraw
                   - browser
                   - paperless
 ---

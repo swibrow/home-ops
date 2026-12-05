@@ -1,0 +1,60 @@
+# Excalidraw MCP server: renders hand-drawn diagrams and returns them as an MCP
+# App (an interactive ui:// HTML resource), plus .excalidraw export and
+# checkpoint reload. Self-contained: it draws into its own bundled canvas and
+# does not touch draw.wibrow.dev. No egress, no credentials. Runs without a
+# ToolHive proxy; the vMCPs reach it through mcpserverentry.yaml.
+#
+# Upstream (excalidraw/excalidraw-mcp) publishes no image, so this is built from
+# the git tag by cloudsnacks/containers (images/excalidraw-mcp), whose tags drop
+# the upstream `v` prefix.
+controllers:
+  excalidraw:
+    containers:
+      app:
+        image:
+          repository: ghcr.io/cloudsnacks/excalidraw-mcp
+          tag: 0.3.2
+        env:
+          PORT: "3001"
+        probes:
+          liveness: &probe
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 3001
+              periodSeconds: 30
+          readiness: *probe
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 2000
+    runAsGroup: 2000
+    fsGroup: 2000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+service:
+  app:
+    controller: excalidraw
+    ports:
+      http:
+        port: 3001
+
+persistence:
+  # Checkpoints are files under os.tmpdir(), and the store mkdirs at startup.
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp

@@ -27,7 +27,6 @@ resources:
   - mcpserver-terraform.yaml
   - mcpserver-context7.yaml
   - mcpserver-database-toolbox.yaml
-  - mcpserver-excalidraw.yaml
   - mcpserver-browser.yaml
   - mcpserver-paperless.yaml
   - generator-github.yaml
