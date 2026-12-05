@@ -28,7 +28,7 @@
   "automations/front_door_face_unlock": "d246cfad5186a72d",
   "automations/stairs_led_attic_motion": "d76e093542ae937f",
   "automations/stairs_led_basement_motion": "acac392b56e43fc9",
-  "automations/terrace_christmas_tree_lights_schedule": "f08ca6629955af53",
+  "automations/terrace_christmas_tree_lights_schedule": "2667c9b7992631c1",
   "blueprints/aqara_h2_double_rocker.yaml": "18aeff4c6867f967",
   "blueprints/aqara_h2_single_rocker.yaml": "015b9fc03b1d42f2",
   "blueprints/aqara_t1_strip_floor_scene.yaml": "bbc3fae4040d98f7",
