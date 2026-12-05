@@ -14,7 +14,14 @@ spec:
           - virtualmcpserver
   podTargetLabels:
     - toolhive-name
+  # ToolHive doesn't declare the diagnostics port on the pods, and Prometheus
+  # only keeps declared ports, so select the declared MCP port and rewrite
+  # the address to 9464.
   podMetricsEndpoints:
-    - portNumber: 9464
+    - port: http
       path: /metrics
       interval: 60s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_ip]
+          targetLabel: __address__
+          replacement: $1:9464
