@@ -24,7 +24,9 @@ config:
   imageMaximumGCAge: 168h
   # Projected podCertificate and clusterTrustBundle volumes for Agent
   # Substrate; the apiserver enables the same gates (control-plane/01-cluster.yaml).
+  # The kubelet refuses ClusterTrustBundleProjection without ClusterTrustBundle.
   featureGates:
+    ClusterTrustBundle: true
     ClusterTrustBundleProjection: true
     PodCertificateRequest: true
 # /var/mnt/extra (openebs-hostpath basePath) used to be a kubelet extraMount.
