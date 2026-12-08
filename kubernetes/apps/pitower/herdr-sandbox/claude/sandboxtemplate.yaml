@@ -62,18 +62,33 @@ spec:
         wibrow.dev/compute: "true"
       containers:
         - name: sandbox
-          image: ghcr.io/cloudsnacks/claude-code:2.1.296
-          # args, not command: keeps the image entrypoint. GITHUB_TOKEN stays
-          # unset so the entrypoint doesn't bake a token into the git config;
-          # git and gh read the mounted one instead (configmap.yaml).
-          args: ["sleep", "infinity"]
+          # The image bakes in swibrow/dotfiles and their mise tools; this
+          # catches up with dotfiles changes since the build before the pod
+          # reports Ready, so the warm pool hides the wait. GITHUB_TOKEN stays
+          # unset in the env; git and gh read the mounted one (configmap.yaml).
+          image: ghcr.io/cloudsnacks/dev-shell:1.0.0
+          command:
+            - bash
+            - -c
+            - |
+              GITHUB_TOKEN="$(cat /var/run/secrets/github/token)" \
+                chezmoi update --apply --force || echo "[warn] chezmoi update failed"
+              touch /tmp/bootstrapped
+              exec sleep infinity
+          readinessProbe:
+            exec:
+              command: ["test", "-f", "/tmp/bootstrapped"]
+            periodSeconds: 5
           env:
             - name: TZ
               value: Europe/Zurich
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
               value: "http://otel-collector.monitoring.svc.cluster.local:4318"
             - name: PATH
-              value: /opt/github-bin:/home/agent/.npm/bin:/home/agent/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+              value: /opt/github-bin:/home/dev/.local/bin:/home/dev/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+            # session.sh seeds .claude.json here to skip onboarding.
+            - name: CLAUDE_CONFIG_DIR
+              value: /home/dev/.claude
             - name: GIT_CONFIG_COUNT
               value: "1"
             - name: GIT_CONFIG_KEY_0

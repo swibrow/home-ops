@@ -10,7 +10,7 @@ data:
     #!/bin/sh
     GH_TOKEN="$(cat /var/run/secrets/github/token)"
     export GH_TOKEN
-    exec /usr/local/bin/gh "$@"
+    exec /home/dev/.local/share/mise/shims/gh "$@"
   git-credential-github: |
     #!/bin/sh
     [ "$1" = get ] || exit 0
