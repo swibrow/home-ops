@@ -114,9 +114,12 @@ mcp_servers:
         - get_file_contents
   # Outside the mcp-tools group, so not on the vMCPs (one of which has a no-auth
   # route): its token can edit and delete documents. Ingress is the hermes pod
-  # only (toolhive-config/networkpolicy.yaml).
+  # only (toolhive-config/networkpolicy.yaml). The server acts as whichever
+  # Paperless user this token belongs to; the init container fills it in.
   paperless:
     url: http://mcp-paperless-proxy.ai.svc.cluster.local:8080/mcp
+    headers:
+      Authorization: Bearer __PAPERLESS_TOKEN__
   # The signed-in Chromium desktop (apps/pitower/ai/chromium), outside ToolHive
   # so only this pod can drive it.
   chromium:
