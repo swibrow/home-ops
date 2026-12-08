@@ -24,7 +24,9 @@ spec:
         operations: [CREATE, UPDATE]
         resources: [pods]
   matchImageReferences:
-    - glob: 'quay.io/cilium/*'
+    - glob: 'quay.io/cilium/cilium:*'
+    - glob: 'quay.io/cilium/operator-generic:*'
+    - glob: 'quay.io/cilium/hubble-relay:*'
   attestors:
     - name: publisher
       cosign:

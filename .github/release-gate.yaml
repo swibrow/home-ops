@@ -25,7 +25,7 @@ publishers:
   - match: ^ghcr\.io/home-operations/(?!kopiur-|external-dns-unifi-webhook$|gatus-sidecar$|kromgo$)[^/]+$
     owner: home-operations
     signerRepo: home-operations/containers
-  - match: ^quay\.io/cilium/
+  - match: ^quay\.io/cilium/(cilium|operator-generic|hubble-relay)$
     owner: cilium
     signerWorkflow: cilium/cilium/.github/workflows/build-images-releases.yaml
     bundleFromOci: true
