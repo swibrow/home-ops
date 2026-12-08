@@ -41,6 +41,7 @@ kubernetes/apps/{cluster}/{category}/{app}/
 - **No resource limits**: set `requests` only, never CPU or memory `limits` (strip upstream ones too). A memory limit turns a burst into an OOM loop; Multus on worker-07 died that way and blocked every new pod on the node. Extended resources such as `nvidia.com/gpu` are the exception, since Kubernetes requires them as limits.
 - **Alert tiers**: every alert gets a `tier` label (0 cluster critical, 1 platform, 2 household critical, 3 standard, 4 best effort, 5 sandbox/dropped) from `monitoring/kube-prometheus-stack/alert-tiers.yaml`, shared by Prometheus and vmalert. Namespaces set the default; a new app whose tier differs from its namespace needs an override there. Tier 5 is dropped; everything else goes to Discord. ntfy is for outages only: an alert reaches it only with the label `notify: ntfy` (node, ZFS pool and Garage down today)
 - **Timezone**: `Europe/Zurich`
+- **Release gate**: the required `release-gate` check holds new images under 3 days old and demands signatures from publishers listed in `.github/release-gate.yaml` (script and policy run from the base branch); `release-gate/override` waives it. Kyverno (`security/kyverno`) only audits. Details: `docs/security/release-gate.md`
 - **Reloader** annotation `reloader.stakater.com/auto: "true"` on controllers that consume secrets
 
 ## Analytics
