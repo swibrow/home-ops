@@ -1,0 +1,18 @@
+---
+admissionController:
+  replicas: 1
+  initContainer:
+    resources:
+      limits: null
+  container:
+    resources:
+      limits: null
+backgroundController:
+  resources:
+    limits: null
+cleanupController:
+  resources:
+    limits: null
+reportsController:
+  resources:
+    limits: null

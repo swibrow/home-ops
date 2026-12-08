@@ -15,6 +15,7 @@ ArgoCD syncs `main` automatically, so merging is releasing: the gate sits on the
 | Digest pinning | `.renovate/cooldown.json5` | A re-pushed tag changing what runs |
 | Release Gate check | `.github/workflows/release-gate.yaml` | New images younger than 3 days on any registry; unsigned images from publishers that always sign |
 | Provenance of own images | `.github/workflows/build-docker-images.yaml` | Images in `docker/` get a SLSA provenance attestation the gate verifies |
+| Admission audit | `kubernetes/apps/pitower/security/kyverno` | Reports (does not block) running pods whose images lack their publisher's signature, or use `latest` or no tag |
 
 Renovate only knows release dates for Docker Hub, Helm repositories and GitHub. GHCR, Quay and ECR
 publish none, so Renovate raises those updates at once (`minimumReleaseAgeBehaviour:
@@ -60,3 +61,17 @@ Only list publishers that sign every release, or their next unsigned release blo
 > [!NOTE]
 > Images signed in the older cosign format (`.sig` tags, such as external-secrets and the
 > OpenTelemetry operator) cannot be checked with `gh` and are not listed yet.
+
+## Admission audit
+
+Kyverno runs the signed publishers that use public Sigstore as `ImageValidatingPolicy` objects and
+an untagged/`latest` check as a `ValidatingPolicy`, all in `Audit` mode with `failurePolicy: Ignore`.
+It never blocks or rewrites a pod. Read the findings with:
+
+```sh
+kubectl get policyreports -A -o wide
+```
+
+It covers what bypasses git (a `kubectl apply`, a tag re-pushed upstream). Kyverno skips its own
+namespace (`security`) and `kube-system`, and an attacker with cluster-admin can delete the
+policies, so it is a tripwire, not a lock.

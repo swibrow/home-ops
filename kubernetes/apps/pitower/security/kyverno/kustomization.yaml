@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/kustomization.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: security
+resources:
+  - image-policies.yaml
+
+helmCharts:
+  - name: kyverno
+    repo: https://kyverno.github.io/kyverno/
+    version: 3.10.0
+    releaseName: kyverno
+    namespace: security
+    valuesFile: values.yaml
+    includeCRDs: true
+    # Hooks only clean up webhooks on uninstall and migrate stored versions on
+    # upgrade; through kustomize they would run as plain resources every sync.
+    skipHooks: true
+    skipTests: true
