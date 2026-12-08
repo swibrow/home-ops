@@ -89,6 +89,6 @@ Fix: file to change, or the command to run
 Risk: safe (git edit) | needs approval | destructive
 ```
 
-You may edit repo files and show the diff without asking. Commit (straight to `main`, explicit paths only) and push when the user approves, then run `scripts/argocd-wait.sh <app>` and re-check the symptom. If it still fails, go back to Phase 2 with the new state; stop after two rounds and report.
+You may edit repo files and show the diff without asking. Commit (straight to `main`, explicit paths only) and push when the user approves, then wait for the Application to show Synced and Healthy and re-check the symptom. If it still fails, go back to Phase 2 with the new state; stop after two rounds and report.
 
 Disruptive work (draining, rebooting, storage changes) needs an Alertmanager silence first; see "Alert Silences" in AGENTS.md. Expire it when done and say so.

@@ -157,8 +157,8 @@ HTTPRoutes render as `v1alpha2` offline (no cluster capabilities); that's expect
 Commit straight to `main`, staging explicit paths only (other sessions share this tree), Conventional Commit `feat(<category>): add <app>`, signed off. Push. Then:
 
 ```sh
-scripts/argocd-wait.sh pitower-<category>-<app>
+kubectl --context=admin@pitower -n argocd get applications.argoproj.io pitower-<category>-<app>   # repeat until Synced + Healthy
 curl -sI https://<app>.wibrow.dev | head -1
 ```
 
-If the wait fails, its output names the failing resource and pod; continue with the `cluster-triage` skill scoped to the namespace. Report the URL and anything left for the user (Infisical values to fill, first-login steps).
+If it stays OutOfSync or Degraded, continue with the `cluster-triage` skill scoped to the namespace. Report the URL and anything left for the user (Infisical values to fill, first-login steps).

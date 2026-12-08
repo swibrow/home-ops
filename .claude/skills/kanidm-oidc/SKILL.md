@@ -52,7 +52,7 @@ Kanidm has a **separate issuer per client**. Bare `https://idm.wibrow.dev` 404s 
 - If the app's only OAuth config is its admin UI (Immich), render a config file from an `ExternalSecret` template and mount it, so it stays in git.
 - Gateway pattern: copy the homepage `SecurityPolicy` (keep `mergeType: StrategicMerge` so the CrowdSec bouncer stays), point `targetRefs` at the app's HTTPRoute and put the secret in a Secret with key `client-secret`.
 
-Then ship: commit to `main` with explicit paths, push, and run `scripts/argocd-wait.sh pitower-<category>-<app>`.
+Then ship: commit to `main` with explicit paths, push, and wait for `kubectl --context=admin@pitower -n argocd get applications.argoproj.io pitower-<category>-<app>` to show Synced and Healthy.
 
 ## 4. Verify
 
