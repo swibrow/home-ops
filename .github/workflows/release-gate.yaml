@@ -1,0 +1,75 @@
+name: Release Gate
+
+# No path filter, so it can be a required check: on PRs without app changes it
+# finds nothing to check and passes. Policy: .github/release-gate.yaml.
+# GitHub-hosted on purpose: the repo is public and the job needs no LAN access.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: release-gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      attestations: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'release-gate/override') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check new images
+        run: |
+          kustomize version; helm version --short; yq --version
+          rc=0
+          python3 scripts/release-gate.py "origin/${{ github.base_ref }}" HEAD || rc=$?
+          if [[ $rc == 2 ]]; then
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label release-gate/cooling || true
+          else
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label release-gate/cooling || true
+          fi
+          if [[ $rc != 0 && $OVERRIDE == true ]]; then
+            echo "::warning::release gate failed (exit $rc) but the PR carries release-gate/override"
+            exit 0
+          fi
+          exit "$rc"
+
+  # Images still inside their cooldown fail the gate with release-gate/cooling.
+  # Re-run those checks periodically so the PR goes green (and automerges) once
+  # the cooldown has passed.
+  recheck-cooling:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open --label release-gate/cooling \
+            --json headRefName --jq '.[].headRefName' |
+          while read -r branch; do
+            run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow release-gate.yaml \
+              --branch "$branch" --event pull_request --limit 1 \
+              --json databaseId,conclusion --jq '.[] | select(.conclusion == "failure") | .databaseId')
+            if [[ -n $run ]]; then
+              gh run rerun "$run" --repo "$GITHUB_REPOSITORY" --failed
+            fi
+          done

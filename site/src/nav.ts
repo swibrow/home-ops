@@ -80,6 +80,7 @@ export const sections: NavSection[] = [
       { label: "OIDC Clients", id: "security/oidc-clients" },
       { label: "SOPS", id: "security/sops" },
       { label: "Cert Manager", id: "security/cert-manager" },
+      { label: "Release Gate", id: "security/release-gate" },
     ],
   },
   {

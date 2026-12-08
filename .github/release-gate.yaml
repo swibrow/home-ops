@@ -1,0 +1,30 @@
+# Release gate policy, enforced on pull requests by scripts/release-gate.py
+# (.github/workflows/release-gate.yaml). Every container image a PR introduces,
+# after rendering the changed apps, must:
+#   - be older than minimumAge, measured from the most trustworthy timestamp
+#     available (verified signature, Docker Hub push time, GitHub release),
+#   - carry a valid signature or attestation if its publisher is listed below.
+# The label `release-gate/override` on the PR waives every check.
+
+minimumAge: 72h
+
+# Built by our own pipelines: no cooldown, but still verified if listed below.
+firstParty:
+  - ghcr.io/swibrow/
+  - ghcr.io/cloudsnacks/
+
+# Publishers that always sign. An image matching `match` (a regex on the
+# repository without tag or digest) without a valid signature from the given
+# identity fails the gate. Options map to `gh attestation verify` flags.
+publishers:
+  - match: ^ghcr\.io/swibrow/(browser-use|family-home|strands-decider|strata)$
+    owner: swibrow
+    signerWorkflow: swibrow/home-ops/.github/workflows/build-docker-images.yaml
+  - match: ^ghcr\.io/home-operations/(?!kopiur-|external-dns-unifi-webhook$|gatus-sidecar$|kromgo$)[^/]+$
+    owner: home-operations
+    signerRepo: home-operations/containers
+  - match: ^quay\.io/cilium/
+    owner: cilium
+    signerWorkflow: cilium/cilium/.github/workflows/build-images-releases.yaml
+    bundleFromOci: true
+    predicateType: https://sigstore.dev/cosign/sign/v1
