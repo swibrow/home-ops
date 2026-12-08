@@ -23,7 +23,8 @@ timestamp-optional`) and the Release Gate check holds them instead.
 ## How the check works
 
 `scripts/release-gate.py` renders every app under `kubernetes/apps` that the PR touches, at the
-merge base and at the PR head, and checks each image that only the head has:
+merge base and at the PR head, and checks each image that only the head has. The script and its policy are taken from the base branch, so a PR cannot loosen
+the gate it is judged by:
 
 1. **Publisher signature.** If the image matches a `publishers` entry in
    `.github/release-gate.yaml`, `gh attestation verify` must accept its signature or attestation
@@ -42,7 +43,7 @@ python3 scripts/release-gate.py origin/main HEAD
 
 ## Outcomes
 
-- **Cooling**: the check fails and the PR gets the `release-gate/cooling` label. A scheduled run
+- **Cooling** (exit code 10): the check fails and the PR gets the `release-gate/cooling` label. A scheduled run
   every 6 hours re-runs those checks, so the PR turns green and automerges once the cooldown is over.
 - **Fail**: a missing or wrong signature, an unresolvable image, no release time at all, or an app
   that no longer renders.

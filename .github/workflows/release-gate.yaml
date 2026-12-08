@@ -26,6 +26,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.number }}
+      BASE: ${{ github.base_ref }}
       OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'release-gate/override') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,9 +43,11 @@ jobs:
       - name: Check new images
         run: |
           kustomize version; helm version --short; yq --version; cosign version
+          # The gate and its policy come from the base branch, never from the PR.
+          git show "origin/${BASE}:scripts/release-gate.py" > "${RUNNER_TEMP}/release-gate.py"
           rc=0
-          python3 scripts/release-gate.py "origin/${{ github.base_ref }}" HEAD || rc=$?
-          if [[ $rc == 2 ]]; then
+          python3 "${RUNNER_TEMP}/release-gate.py" "origin/${BASE}" HEAD || rc=$?
+          if [[ $rc == 10 ]]; then
             gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label release-gate/cooling || true
           else
             gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label release-gate/cooling || true

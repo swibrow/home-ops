@@ -7,7 +7,8 @@ diffs the image references, and checks each new image against
 
 usage: release-gate.py <base-ref> [<head-ref>]   (head defaults to the worktree)
 Writes a markdown report to stdout and to $GITHUB_STEP_SUMMARY when set.
-Exit codes: 0 pass, 1 fail, 2 fail only because images are still cooling.
+The policy is read from BASE, so a change cannot loosen the gate it is judged by.
+Exit codes: 0 pass, 1 fail, 10 fail only because images are still cooling.
 """
 
 import json
@@ -38,9 +39,11 @@ def run(*cmd, cwd=None, check=True):
     return subprocess.run(cmd, cwd=cwd, check=check, capture_output=True, text=True)
 
 
-def load_policy():
-    out = run("yq", "-o=json", ".", str(ROOT / ".github/release-gate.yaml")).stdout
-    policy = json.loads(out)
+def load_policy(base):
+    r = run("git", "show", f"{base}:.github/release-gate.yaml", cwd=ROOT, check=False)
+    raw = r.stdout if r.returncode == 0 else (ROOT / ".github/release-gate.yaml").read_text()
+    policy = json.loads(subprocess.run(["yq", "-o=json", "."], input=raw, capture_output=True,
+                                       text=True, check=True).stdout)
     m = re.fullmatch(r"(\d+)([hd])", policy["minimumAge"])
     policy["minimumAge"] = timedelta(**{"hours" if m[2] == "h" else "days": int(m[1])})
     return policy
@@ -282,7 +285,7 @@ def worktree(ref):
 def main():
     base = sys.argv[1]
     head = sys.argv[2] if len(sys.argv) > 2 else None
-    policy = load_policy()
+    policy = load_policy(base)
     apps = changed_apps(base, head)
     base_tree = worktree(run("git", "merge-base", base, head or "HEAD", cwd=ROOT).stdout.strip())
     head_tree = worktree(head) if head else ROOT
@@ -325,7 +328,7 @@ def main():
     statuses = {r["status"] for r in results}
     if errors or "fail" in statuses:
         return 1
-    return 2 if "cooling" in statuses else 0
+    return 10 if "cooling" in statuses else 0
 
 
 if __name__ == "__main__":
