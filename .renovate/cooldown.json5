@@ -1,0 +1,21 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  packageRules: [
+    {
+      description: [
+        "Hold every update until the release is 3 days old; most malicious releases are pulled sooner.",
+        "Renovate has release timestamps only for Docker Hub, Helm repos and GitHub; GHCR, Quay and ECR",
+        "have none, so those are raised at once and held by the Release Gate check instead.",
+      ],
+      matchPackageNames: ["*"],
+      minimumReleaseAge: "3 days",
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+      internalChecksFilter: "strict",
+    },
+    {
+      description: ["Pin images by digest so a re-pushed tag cannot change what runs."],
+      matchDatasources: ["docker"],
+      pinDigests: true,
+    },
+  ],
+}

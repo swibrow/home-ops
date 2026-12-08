@@ -8,7 +8,7 @@
       "minimumReleaseAge": "3 days"
     },
     {
-      "description": "Automerge trusted actions sooner",
+      "description": "Automerge trusted actions digests too",
       "matchManagers": ["github-actions"],
       "matchPackageNames": [
         "/^bjw-s-labs\\//",
@@ -16,7 +16,7 @@
       ],
       "automerge": true,
       "matchUpdateTypes": ["minor", "patch", "digest"],
-      "minimumReleaseAge": "1 minute"
+      "minimumReleaseAge": "3 days"
     }
   ]
 }

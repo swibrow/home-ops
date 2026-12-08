@@ -10,6 +10,7 @@
     'github>swibrow/home-ops//.renovate/grafanaDashboards.json5',
     'github>swibrow/home-ops//.renovate/groups.json5',
     'github>swibrow/home-ops//.renovate/versioning.json5',
+    'github>swibrow/home-ops//.renovate/cooldown.json5',
   ],
   ignorePaths: [
     '.archive/**',
