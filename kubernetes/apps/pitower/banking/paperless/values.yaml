@@ -10,6 +10,7 @@ controllers:
         env:
           # Application
           PAPERLESS_URL: "https://paperless.wibrow.dev"
+          PAPERLESS_ALLOWED_HOSTS: "paperless.wibrow.dev,paperless.banking.svc.cluster.local"
           PAPERLESS_PORT: "8000"
           PAPERLESS_TIME_ZONE: Europe/Zurich
           PAPERLESS_WEBSERVER_WORKERS: "2"
