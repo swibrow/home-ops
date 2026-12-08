@@ -22,6 +22,9 @@ publishers:
   - match: ^ghcr\.io/swibrow/(browser-use|family-home|strands-decider|strata)$
     owner: swibrow
     signerWorkflow: swibrow/home-ops/.github/workflows/build-docker-images.yaml
+  - match: ^ghcr\.io/cloudsnacks/(dev-desktop|excalidraw-mcp|mealie|rrda)$
+    owner: cloudsnacks
+    signerRepo: cloudsnacks/containers
   - match: ^ghcr\.io/home-operations/(?!kopiur-|external-dns-unifi-webhook$|gatus-sidecar$|kromgo$)[^/]+$
     owner: home-operations
     signerRepo: home-operations/containers
