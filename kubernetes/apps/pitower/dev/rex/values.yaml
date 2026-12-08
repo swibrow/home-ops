@@ -13,7 +13,7 @@ controllers:
         - name: ghcr-pull-secret
     containers:
       app:
-        # dev-desktop's default CMD starts Hyprland/Sunshine; this pod only uses
+        # The dev-desktop image's default CMD starts Hyprland/Sunshine; this pod only uses
         # its CLI tooling and agent harnesses, and runs a Rex server that clients
         # reach over SSH (rex -S ssh://dev@10.20.10.236).
         image:

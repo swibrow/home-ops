@@ -17,7 +17,7 @@ The cluster runs a wide range of self-hosted applications, organized by category
 | `ai` | 17 | Open WebUI, ComfyUI, LLMKube, agentgateway, ToolHive MCP servers, SearXNG, memini, MLflow, browser-use, and more |
 | `analytics` | 1 | [Rybbit](https://insights.wibrow.dev) web analytics (backend, client, ClickHouse) |
 | `banking` | 5 | Actual, Firefly III and its importer, Ghostfolio, Paperless |
-| `dev` | 4 | Forgejo, dev-desktop, propagit, rex |
+| `dev` | 3 | Forgejo, propagit, rex |
 | `second-brain` | 2 | AFFiNE and CouchDB (Obsidian sync) |
 | `kubevirt` / `vms` | 2 / 3 | KubeVirt and CDI, and the VMs they run (dev, omarchy, debian-test) |
 | `workflows` | 3 | Argo Workflows, Argo Events, agentgateway model sync |

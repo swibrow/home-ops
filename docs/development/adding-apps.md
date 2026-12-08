@@ -26,7 +26,7 @@ The category is the namespace. See [GitOps > Adding Apps](../gitops/adding-apps.
 |:---------|:--------|:---------|
 | `ai` | AI and ML workloads | open-webui, comfyui, searxng |
 | `banking` | Financial tools | actual, firefly, ghostfolio, paperless |
-| `dev` | Developer tooling | forgejo, dev-desktop |
+| `dev` | Developer tooling | forgejo |
 | `media` | Media management | jellyfin, immich, sonarr, radarr |
 | `monitoring` | Observability | gatus, grafana-operator, victoria-logs |
 | `networking` | Network infrastructure | envoy-gateway, external-dns, tailscale |
