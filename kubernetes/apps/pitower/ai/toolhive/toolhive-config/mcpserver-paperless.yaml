@@ -24,9 +24,11 @@ spec:
       value: http://paperless.banking.svc.cluster.local:8000
     - name: PAPERLESS_PUBLIC_URL
       value: https://paperless.wibrow.dev
-    # The ToolHive proxy rewrites Host to the backend service name.
+    # The ToolHive proxy rewrites Host: to the service name on initialize, and to
+    # the mcp-paperless ClusterIP on requests that carry a session id. Exact
+    # matches only, so a recreated Service needs its new IP here.
     - name: PAPERLESS_MCP_ALLOWED_HOSTS
-      value: mcp-paperless,mcp-paperless-headless
+      value: mcp-paperless,mcp-paperless-headless,10.102.230.180
     # Hermes can't answer approval prompts; destructive calls still need confirm: true.
     - name: PAPERLESS_APPROVAL
       value: "off"
