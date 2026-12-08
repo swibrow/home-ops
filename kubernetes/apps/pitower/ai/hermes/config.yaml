@@ -95,23 +95,6 @@ mcp_servers:
   # Hermes can't do, so it uses the anonymous sibling, netpol-locked to this pod.
   toolhive:
     url: http://vmcp-mcp-gateway-direct.ai:4483/mcp
-  # GitHub read tools for cron jobs that ingest untrusted text. This has to be
-  # the backend proxy rather than the vMCP: the vMCP runs the optimizer, so it
-  # only advertises find_tool/call_tool and an include list cannot narrow what
-  # call_tool reaches. Names are github-mcp-server v2's own; ingress is granted
-  # in toolhive-config/networkpolicy.yaml.
-  github_ro:
-    url: http://mcp-github-proxy.ai.svc.cluster.local:8080/mcp
-    tools:
-      include:
-        - get_me
-        - issue_read
-        - list_issues
-        - search_issues
-        - pull_request_read
-        - list_pull_requests
-        - search_pull_requests
-        - get_file_contents
   # Outside the mcp-tools group, so not on the vMCPs (one of which has a no-auth
   # route): its token can edit and delete documents. Ingress is the hermes pod
   # only (toolhive-config/networkpolicy.yaml). The server acts as whichever
