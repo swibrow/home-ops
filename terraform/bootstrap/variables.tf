@@ -11,8 +11,6 @@ variable "subjects" {
   type        = list(string)
   default = [
     "swibrow/home-ops:environment:production",
-    "swibrow/home-ops:pull_request",
-    "swibrow/home-ops:ref:refs/heads/main",
     # "repo:swibrow/actions-playground:*",
   ]
 }
@@ -21,6 +19,6 @@ variable "plan_subjects" {
   description = "Subjects allowed to assume the read-only plan role"
   type        = list(string)
   default = [
-    "swibrow/home-ops:pull_request",
+    "swibrow/home-ops:environment:pr-plan",
   ]
 }

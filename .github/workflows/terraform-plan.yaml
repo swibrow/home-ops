@@ -28,6 +28,8 @@ jobs:
           - general
       fail-fast: false
     name: Plan (${{ matrix.stack }})
+    # Read-only role; applies use the main-only production environment.
+    environment: pr-plan
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -35,7 +37,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: eu-central-2
 
       - uses: dflook/terraform-plan@a96e6b967241380e532d9059f275b87a1a4060cb # v3.1.3

@@ -19,6 +19,8 @@ concurrency:
 jobs:
   pull:
     runs-on: home-ops
+    # Its secrets live in the main-only production environment.
+    environment: production
     env:
       MISE_IGNORED_CONFIG_PATHS: ${{ github.workspace }}
     steps:

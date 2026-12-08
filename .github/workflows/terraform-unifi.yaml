@@ -43,6 +43,9 @@ jobs:
     name: UniFi
     runs-on: home-ops
     timeout-minutes: 30
+    # PRs get the read-only AWS role; push and dispatch run in the main-only
+    # production environment with the admin role.
+    environment: ${{ github.event_name == 'pull_request' && 'pr-plan' || 'production' }}
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -117,7 +120,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: eu-central-2
 
       - name: Plan
