@@ -13,12 +13,3 @@ helmCharts:
     releaseName: victoria-logs
     valuesFile: values.yaml
     namespace: monitoring
-patches:
-  # We run fluent-bit, not Vector — drop the chart's Vector dashboard.
-  - patch: |
-      $patch: delete
-      apiVersion: v1
-      kind: ConfigMap
-      metadata:
-        name: victoria-logs-vector-k8s-monitoring
-        namespace: monitoring
