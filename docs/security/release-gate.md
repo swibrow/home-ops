@@ -75,3 +75,18 @@ kubectl get policyreports -A -o wide
 It covers what bypasses git (a `kubectl apply`, a tag re-pushed upstream). Kyverno skips its own
 namespace (`security`) and `kube-system`, and an attacker with cluster-admin can delete the
 policies, so it is a tripwire, not a lock.
+
+## Secrets and environments
+
+A workflow pushed to any branch can read repository-level secrets, which is how the 2026-08
+Shai-Hulud worm dumped secrets from fake Dependabot branches. So:
+
+- **`production`** environment: deployment branch `main` only. Terraform applies, `terraform-unifi`
+  on push or dispatch, and the HA sync run in it; `HA_TOKEN` and `HA_SYNC_APP_PRIVATE_KEY` live
+  there. Its `AWS_ROLE_ARN` variable is the admin role `pitower-oidc`, which trusts only
+  `repo:swibrow/home-ops:environment:production`.
+- **`pr-plan`** environment: any branch. Its `AWS_ROLE_ARN` is `pitower-oidc-plan`
+  (`ReadOnlyAccess` plus the state lockfile), used by PR plans.
+- **Repository level**: only `AGE_SECRET_KEY`, because `talos-diff` and the UniFi plan need it on PRs.
+
+A job on another branch that asks for `production` fails with "not allowed to deploy to production".
