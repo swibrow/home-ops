@@ -37,3 +37,5 @@ locals {
 data "aws_iam_openid_connect_provider" "kubernetes" {
   url = "https://raw.githubusercontent.com/swibrow/home-ops/main/pitower/kubernetes"
 }
+
+# test: environment gate (do not merge)
