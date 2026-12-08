@@ -43,7 +43,7 @@ The category is both the directory and the namespace. Current categories under `
 | `banking` | actual, firefly, firefly-importer, ghostfolio, paperless |
 | `cert-manager` | cert-manager, issuers |
 | `database` | CNPG operator and clusters, tenants, dragonfly-operator, clickhouse-operator |
-| `dev` | forgejo, dev-desktop, herdr, propagit, rex |
+| `dev` | forgejo, dev-desktop, propagit, rex |
 | `home-automation` | frigate, home-assistant (proxy to an external HAOS host) |
 | `kopiur-system` | kopiur operator and the `garage` ClusterRepository |
 | `kube-system` | cilium, coredns, metrics-server, multus |

@@ -72,7 +72,6 @@ Current pinned assignments:
 | `10.20.10.229` | jellyfin | media | 8096/TCP |
 | `10.20.10.230` | forgejo-ssh | dev | 22/TCP |
 | `10.20.10.231` | dev-desktop | dev | Moonlight/Sunshine streaming (TCP + UDP) |
-| `10.20.10.232` | herdr-app | dev | 22/TCP |
 | `10.20.10.233` | omarchy | vms | 22/TCP, Moonlight/Sunshine streaming |
 | `10.20.10.234` | dev | vms | 22/TCP |
 | `10.20.10.235` | frigate-webrtc-udp | home-automation | 8555/UDP |

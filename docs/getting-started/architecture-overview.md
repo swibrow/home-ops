@@ -82,7 +82,7 @@ Applications are organized into 31 categories. The main ones:
 | `ai` | agentgateway, Open WebUI, ToolHive, ComfyUI, MLflow, llmkube, agent-sandbox |
 | `banking` | Actual, Firefly III, Ghostfolio, Paperless-ngx |
 | `database` | CloudNativePG operator and clusters, Dragonfly operator, ClickHouse operator |
-| `dev` | Forgejo, dev-desktop, herdr, propagit, rex |
+| `dev` | Forgejo, dev-desktop, propagit, rex |
 | `home-automation` | Home Assistant (proxied to HAOS), Frigate |
 | `kopiur-system` | kopiur operator and the Garage-backed repository |
 | `kube-system` | Cilium, CoreDNS, metrics-server, Multus |

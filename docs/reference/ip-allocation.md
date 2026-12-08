@@ -56,7 +56,6 @@ Cilium LB-IPAM allocates LoadBalancer IPs from `10.20.10.128` - `10.20.10.255` (
 | 10.20.10.229 | media | jellyfin |
 | 10.20.10.230 | dev | forgejo-ssh |
 | 10.20.10.231 | dev | dev-desktop |
-| 10.20.10.232 | dev | herdr-app |
 | 10.20.10.233 | vms | omarchy |
 | 10.20.10.234 | vms | dev |
 | 10.20.10.235 | home-automation | frigate-webrtc-udp |

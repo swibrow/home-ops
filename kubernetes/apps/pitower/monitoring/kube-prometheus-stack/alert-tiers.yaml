@@ -35,7 +35,7 @@ prometheus:
         target_label: tier
         replacement: "2"
       - source_labels: [namespace]
-        regex: dev|herdr-sandbox|rakazo-sandboxes|vcluster|vcluster-.+|tenant-.+|kontractor|trade-ops-dev
+        regex: dev|rakazo-sandboxes|vcluster|vcluster-.+|tenant-.+|kontractor|trade-ops-dev
         target_label: tier
         replacement: "5"
 
