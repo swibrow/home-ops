@@ -15,7 +15,9 @@ firstParty:
 
 # Publishers that always sign. An image matching `match` (a regex on the
 # repository without tag or digest) without a valid signature from the given
-# identity fails the gate. Options map to `gh attestation verify` flags.
+# identity fails the gate. Options map to `gh attestation verify` flags, or,
+# with cosignIdentity (a regex on the certificate identity), to `cosign verify`
+# for signatures in the older `.sig` tag format.
 publishers:
   - match: ^ghcr\.io/swibrow/(browser-use|family-home|strands-decider|strata)$
     owner: swibrow
@@ -28,3 +30,31 @@ publishers:
     signerWorkflow: cilium/cilium/.github/workflows/build-images-releases.yaml
     bundleFromOci: true
     predicateType: https://sigstore.dev/cosign/sign/v1
+  - match: ^quay\.io/argoproj/argocd$
+    owner: argoproj
+    signerWorkflow: argoproj/argo-cd/.github/workflows/image-reuse.yaml
+    bundleFromOci: true
+    predicateType: https://sigstore.dev/cosign/sign/v1
+  - match: ^quay\.io/prometheus-operator/(prometheus-operator|prometheus-config-reloader)$
+    owner: prometheus-operator
+    signerWorkflow: prometheus-operator/prometheus-operator/.github/workflows/publish.yaml
+    bundleFromOci: true
+    predicateType: https://sigstore.dev/cosign/sign/v1
+  - match: ^docker\.io/grafana/mcp-grafana$
+    owner: grafana
+    signerWorkflow: grafana/mcp-grafana/.github/workflows/docker.yml
+    bundleFromOci: true
+    predicateType: https://sigstore.dev/cosign/sign/v1
+  - match: ^docker\.io/intel/intel-(gpu-plugin|deviceplugin-operator)$
+    owner: intel
+    signerWorkflow: intel/intel-device-plugins-for-kubernetes/.github/workflows/lib-publish.yaml
+    bundleFromOci: true
+    predicateType: https://sigstore.dev/cosign/sign/v1
+  - match: ^ghcr\.io/external-secrets/external-secrets$
+    cosignIdentity: ^https://github\.com/external-secrets/external-secrets/\.github/workflows/release\.yml@refs/heads/main$
+  - match: ^ghcr\.io/open-telemetry/opentelemetry-operator/opentelemetry-operator$
+    cosignIdentity: ^https://github\.com/open-telemetry/opentelemetry-operator/\.github/workflows/publish-images\.yaml@refs/tags/v
+  - match: ^docker\.io/altinity/(clickhouse-operator|metrics-exporter)$
+    cosignIdentity: ^https://github\.com/Altinity/clickhouse-operator/\.github/workflows/cosign_sign\.yaml@refs/heads/master$
+  - match: ^ghcr\.io/github/github-mcp-server$
+    cosignIdentity: ^https://github\.com/github/github-mcp-server/\.github/workflows/docker-publish\.yml@refs/tags/v

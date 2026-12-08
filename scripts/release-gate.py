@@ -13,6 +13,7 @@ Exit codes: 0 pass, 1 fail, 2 fail only because images are still cooling.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -179,6 +180,8 @@ def github_release(source, tag):
 
 
 def verify(publisher, img, digest):
+    if publisher.get("cosignIdentity"):
+        return verify_cosign(publisher, img, digest)
     cmd = ["gh", "attestation", "verify", f"oci://{img['name']}@{digest}",
            "--owner", publisher["owner"], "--format", "json"]
     for key, flag in (("signerWorkflow", "--signer-workflow"), ("signerRepo", "--signer-repo"),
@@ -193,6 +196,23 @@ def verify(publisher, img, digest):
     stamps = [parse_time(t["timestamp"]) for a in json.loads(r.stdout)
               for t in a["verificationResult"].get("verifiedTimestamps", [])]
     stamps = [t for t in stamps if t]
+    return (min(stamps) if stamps else None), None
+
+
+def verify_cosign(publisher, img, digest):
+    if not shutil.which("cosign"):
+        return None, "cosign is not installed"
+    r = run("cosign", "verify", f"{img['name']}@{digest}",
+            "--certificate-identity-regexp", publisher["cosignIdentity"],
+            "--certificate-oidc-issuer", publisher.get("issuer", "https://token.actions.githubusercontent.com"),
+            "--output", "json", check=False)
+    if r.returncode:
+        return None, (r.stderr or r.stdout).strip().splitlines()[-1]
+    stamps = []
+    for sig in json.loads(r.stdout):
+        t = (((sig.get("optional") or {}).get("Bundle") or {}).get("Payload") or {}).get("integratedTime")
+        if t:
+            stamps.append(datetime.fromtimestamp(t, timezone.utc))
     return (min(stamps) if stamps else None), None
 
 
@@ -214,12 +234,13 @@ def check(img, policy, registry):
 
     released, source = None, None
     if publisher:
+        who = publisher.get("owner") or publisher["match"]
         released, err = verify(publisher, img, digest)
         if err:
             out.update(status="fail")
-            out["notes"].append(f"signature required from {publisher['owner']}: {err}")
+            out["notes"].append(f"signature required ({who}): {err}")
             return out
-        out["notes"].append(f"signature verified ({publisher['owner']})")
+        out["notes"].append(f"signature verified ({who})")
         source = "signature" if released else None
     if first_party:
         return out
