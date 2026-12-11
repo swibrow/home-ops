@@ -42,7 +42,7 @@ spec:
           # (10.20.10.1-3, VIP .0).
           initContainers:
             - name: status
-              image: &image ghcr.io/siderolabs/talosctl:v1.14.5@sha256:0b852e35c1f513ee5eacc22183d6193486012420569fde39fcd5260c51938443
+              image: &image ghcr.io/siderolabs/talosctl:v1.14.8@sha256:b57594815969e7dcd4e3bf59b4da39a23902217fdcc6f0cc1924dac17482883f
               args: ["etcd", "status", "-n", "10.20.10.1,10.20.10.2,10.20.10.3"]
               volumeMounts: &mounts
                 - name: talos-secrets
