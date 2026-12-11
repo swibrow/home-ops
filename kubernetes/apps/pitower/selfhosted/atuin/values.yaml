@@ -9,7 +9,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/atuinsh/atuin
-          tag: 18.26.0
+          tag: 18.27.0@sha256:0650b2bc8706699b6c4f463b33150079e71aca8b298ab87837b74daf875de69d
         args:
           - start
         env:
