@@ -1,7 +1,7 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # Upstream publishes no image. Built from a pinned commit of main: the PyPI
 # 0.1.0 release predates strands-decider-2B-qwen3.5-v1-2610.
-FROM docker.io/library/python:3.15-slim
+FROM docker.io/library/python:3.15-slim@sha256:41ffdbb4535cfbbf0217721cee1e491b961b3e72f2bd53b5504317a11f3ad381
 
 ARG STRANDS_DECIDER_VERSION=0ac22a97e584f3ccf87cc9b8cc5fdbad57cdf534
 
