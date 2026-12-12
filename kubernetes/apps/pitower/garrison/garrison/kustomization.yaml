@@ -15,7 +15,7 @@ configMapGenerator:
 helmCharts:
   - name: garrison
     repo: oci://ghcr.io/swibrow/charts
-    version: 0.62.2
+    version: 0.62.3
     releaseName: garrison
     valuesFile: values.yaml
 patches:
