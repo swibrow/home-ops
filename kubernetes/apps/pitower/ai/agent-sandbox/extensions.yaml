@@ -4769,7 +4769,7 @@ spec:
       serviceAccountName: agent-sandbox-controller
       containers:
       - name: agent-sandbox-controller
-        image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.13
+        image: registry.k8s.io/agent-sandbox/agent-sandbox-controller:v1.0.14@sha256:31d7b52e203f7ee833e7d0050e2ba3a97be88c980387f7128c831798eb0a38d3
         args:
         - "--leader-elect=true"
         - "--extensions"
