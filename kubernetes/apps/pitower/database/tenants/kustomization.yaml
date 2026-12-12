@@ -21,6 +21,7 @@ resources:
   - ghostfolio.yaml
   - goat.yaml
   - house-hunter.yaml
+  - kattle.yaml
   - kagent.yaml
   - memini.yaml
   - miniflux.yaml
