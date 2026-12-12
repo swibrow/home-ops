@@ -6,7 +6,7 @@ kind: MCPServer
 metadata:
   name: grafana
 spec:
-  image: docker.io/grafana/mcp-grafana:2.5.0
+  image: docker.io/grafana/mcp-grafana:2.6.0@sha256:d7cf542e0c58f4b0a40404c7a122ae396f2ae20849158755bad3e33a7209abea
   transport: sse
   proxyPort: 8080
   mcpPort: 8000
