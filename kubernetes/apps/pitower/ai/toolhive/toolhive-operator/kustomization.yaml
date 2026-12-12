@@ -17,7 +17,7 @@ helmCharts:
     namespace: ai
   - name: toolhive-operator
     repo: oci://ghcr.io/stacklok/toolhive
-    version: 0.78.1
+    version: 0.79.1
     releaseName: toolhive-operator
     namespace: ai
     valuesFile: values.yaml
