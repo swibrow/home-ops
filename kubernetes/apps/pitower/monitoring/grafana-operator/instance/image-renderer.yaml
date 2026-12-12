@@ -24,7 +24,7 @@ spec:
         runAsGroup: 472
       containers:
         - name: image-renderer
-          image: docker.io/grafana/grafana-image-renderer:v5.12.12
+          image: docker.io/grafana/grafana-image-renderer:v5.12.13@sha256:8863e2a1c8171d84be118239e3b5fbcb61ae10fbf9a3b01478d9615c9f30ec83
           ports:
             - name: http
               containerPort: 8081
