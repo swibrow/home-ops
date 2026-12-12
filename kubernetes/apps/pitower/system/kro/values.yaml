@@ -1,0 +1,13 @@
+---
+deployment:
+  resources:
+    limits: null
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+metrics:
+  service:
+    create: true
+  serviceMonitor:
+    enabled: true
