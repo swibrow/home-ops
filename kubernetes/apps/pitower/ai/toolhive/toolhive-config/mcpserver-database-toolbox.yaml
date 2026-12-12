@@ -117,7 +117,7 @@ metadata:
   name: database-toolbox
 spec:
   # renovate: datasource=docker
-  image: us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.19.0
+  image: us-central1-docker.pkg.dev/database-toolbox/toolbox/toolbox:1.20.0@sha256:f7d821a46ebe5ea5b06c03c1fbb73ea4ad74ec7e8d77d9b9fdd91a84cd752a9f
   transport: streamable-http
   proxyPort: 8080
   # toolbox serves its MCP endpoint on :5000; the ToolHive proxy fronts it on 8080.
