@@ -6,7 +6,7 @@ kind: MCPServer
 metadata:
   name: argocd
 spec:
-  image: ghcr.io/argoproj-labs/mcp-for-argocd:v0.9.0
+  image: ghcr.io/argoproj-labs/mcp-for-argocd:v0.9.1@sha256:93dd25194e0d34c4364deda3c907e39049d2023f84f262005359d529e46e0ff9
   # Image default CMD is `node dist/index.js http` (HTTP stream on :3000).
   # Since v0.9.0 it binds loopback unless told otherwise, and a non-loopback
   # bind needs an inbound token or --allow-unauthenticated; the ToolHive proxy
