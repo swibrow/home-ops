@@ -257,7 +257,9 @@ def check(img, policy, registry):
         except Exception as e:
             out["notes"].append(f"cannot read image config: {e}")
         labels = (config.get("config") or {}).get("Labels") or {}
-        released = github_release(labels.get("org.opencontainers.image.source"), img["tag"])
+        repo = labels.get("org.opencontainers.image.source") or next(
+            (s["source"] for s in policy.get("sources", []) if re.search(s["match"], img["name"])), None)
+        released = github_release(repo, img["tag"])
         source = "github release"
     if not released:
         released, source = parse_time(config.get("created")), "image created (weak)"

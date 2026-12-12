@@ -32,7 +32,8 @@ the gate it is judged by:
    from the listed owner and workflow. A failure blocks the PR.
 2. **Age.** The release time comes from the most trustworthy source available: the verified
    signature's transparency-log timestamp, the Docker Hub push time, the GitHub release of the
-   image's `org.opencontainers.image.source` repository, and last the image's own `created` field
+   image's `org.opencontainers.image.source` repository (or, for images without that label, the
+   repository a `sources` entry in `.github/release-gate.yaml` maps it to), and last the image's own `created` field
    (marked *weak*: the publisher sets it). Younger than `minimumAge` means *cooling*.
 3. **First party.** `ghcr.io/swibrow/` and `ghcr.io/cloudsnacks/` skip the cooldown.
 

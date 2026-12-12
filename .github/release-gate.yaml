@@ -13,6 +13,13 @@ firstParty:
   - ghcr.io/swibrow/
   - ghcr.io/cloudsnacks/
 
+# Source repositories for images without an `org.opencontainers.image.source`
+# label, so their GitHub release can date them. `match` is a regex on the
+# repository without tag or digest; `source` is the GitHub repository URL.
+sources:
+  - match: ^registry\.k8s\.io/kro/kro$
+    source: https://github.com/kubernetes-sigs/kro
+
 # Publishers that always sign. An image matching `match` (a regex on the
 # repository without tag or digest) without a valid signature from the given
 # identity fails the gate. Options map to `gh attestation verify` flags, or,
