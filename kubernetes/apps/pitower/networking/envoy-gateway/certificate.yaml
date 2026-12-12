@@ -59,3 +59,17 @@ spec:
   commonName: "pitwall.cloudsnacks.dev"
   dnsNames:
     - "pitwall.cloudsnacks.dev"
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: "kattle-cloudsnacks-dev-production"
+  namespace: networking
+spec:
+  secretName: "kattle-cloudsnacks-dev-production-tls"
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  commonName: "kattle.cloudsnacks.dev"
+  dnsNames:
+    - "kattle.cloudsnacks.dev"
