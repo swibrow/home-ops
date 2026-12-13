@@ -25,6 +25,10 @@ controllers:
           - --isolated
           - --output-dir
           - /tmp/playwright-output
+        # uid 2000 has no passwd entry, so HOME would be / on the read-only
+        # rootfs and Chromium could not write its profile.
+        env:
+          HOME: /home/node
         probes:
           liveness: &probe
             enabled: true
