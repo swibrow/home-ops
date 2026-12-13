@@ -1,0 +1,80 @@
+# Playwright MCP server: a headless Chromium the model drives itself (navigate,
+# click, type, read the accessibility snapshot, screenshot). Reached by the
+# vMCPs through mcpserverentry.yaml and directly by Open-WebUI as its browser
+# tool. Ingress is those callers only, egress is public internet only, so a
+# prompt can't point the browser at cluster or home-network services
+# (networkpolicy.yaml).
+controllers:
+  browser:
+    containers:
+      app:
+        image:
+          repository: mcr.microsoft.com/playwright/mcp
+          tag: v0.0.86
+        # The entrypoint already runs `--headless --browser chromium
+        # --no-sandbox`. --allowed-hosts '*' because callers use the Service
+        # name as Host. --isolated keeps each session's profile in memory, so
+        # concurrent clients don't fight over one profile directory.
+        args:
+          - --port
+          - "8931"
+          - --host
+          - 0.0.0.0
+          - --allowed-hosts
+          - "*"
+          - --isolated
+          - --output-dir
+          - /tmp/playwright-output
+        probes:
+          liveness: &probe
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: 8931
+              periodSeconds: 30
+          readiness: *probe
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 2000
+    runAsGroup: 2000
+    fsGroup: 2000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+service:
+  app:
+    controller: browser
+    ports:
+      http:
+        port: 8931
+
+persistence:
+  # Chromium needs a writable home and /tmp, and more /dev/shm than the 64Mi
+  # default.
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
+  home:
+    type: emptyDir
+    globalMounts:
+      - path: /home/node
+  shm:
+    type: emptyDir
+    medium: Memory
+    sizeLimit: 1Gi
+    globalMounts:
+      - path: /dev/shm

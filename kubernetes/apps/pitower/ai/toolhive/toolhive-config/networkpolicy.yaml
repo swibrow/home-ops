@@ -32,7 +32,6 @@ spec:
           - terraform
           - context7
           - database-toolbox
-          - browser
   policyTypes:
     - Ingress
   ingress:
@@ -73,7 +72,6 @@ spec:
           - terraform
           - context7
           - database-toolbox
-          - browser
           - paperless
   policyTypes:
     - Ingress
@@ -95,7 +93,6 @@ spec:
                   - terraform
                   - context7
                   - database-toolbox
-                  - browser
                   - paperless
 ---
 # The anonymous vMCP (mcp-gateway-direct) has no auth of its own, so restrict its
@@ -220,62 +217,3 @@ spec:
       ports:
         - protocol: TCP
           port: 8080
----
-# Open-WebUI connects to the browser (Playwright MCP) backend directly as its
-# browser tool rather than through a vMCP, which would also hand chat users the
-# privileged backends. Additive to mcp-backend-proxy-from-vmcp-only.
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: mcp-browser-proxy-from-open-webui
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: mcpserver
-      toolhive-name: browser
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: open-webui
-      ports:
-        - protocol: TCP
-          port: 8080
----
-# The browser workload opens whatever URLs the model asks for. Public internet
-# and DNS only, so a prompt can't aim it at cluster services (several MCP
-# backends here are unauthenticated) or the home network.
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: mcp-browser-workload-egress
-spec:
-  podSelector:
-    matchLabels:
-      toolhive-basename: browser
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: kube-system
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
-    - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-            except:
-              - 10.0.0.0/8
-              - 100.64.0.0/10
-              - 169.254.0.0/16
-              - 172.16.0.0/12
-              - 192.168.0.0/16

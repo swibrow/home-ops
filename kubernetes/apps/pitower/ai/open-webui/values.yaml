@@ -82,7 +82,7 @@ controllers:
           # so it carries no grant and stays admin-only.
           TOOL_SERVER_CONNECTIONS: >-
             [{"type": "mcp",
-              "url": "http://mcp-browser-proxy.ai.svc.cluster.local:8080/mcp",
+              "url": "http://browser-mcp.ai.svc.cluster.local:8931/mcp",
               "path": "", "auth_type": "none", "key": "",
               "config": {"enable": true,
                          "access_grants": [{"principal_type": "user", "principal_id": "*", "permission": "read"}],

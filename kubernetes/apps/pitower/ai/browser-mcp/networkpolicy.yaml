@@ -1,0 +1,68 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.31.1/networkpolicy-networking-v1.json
+# The server is unauthenticated: only the two vMCPs and Open-WebUI may reach it.
+# Open-WebUI connects directly rather than through a vMCP, which would also hand
+# chat users the privileged backends.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: browser-mcp-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: browser-mcp
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: virtualmcpserver
+            matchExpressions:
+              - key: toolhive-name
+                operator: In
+                values:
+                  - mcp-gateway
+                  - mcp-gateway-direct
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: open-webui
+      ports:
+        - protocol: TCP
+          port: 8931
+---
+# The browser opens whatever URLs the model asks for. Public internet and DNS
+# only, so a prompt can't aim it at cluster services (several MCP backends are
+# unauthenticated) or the home network.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: browser-mcp-egress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: browser-mcp
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
