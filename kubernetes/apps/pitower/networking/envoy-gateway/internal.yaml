@@ -41,10 +41,6 @@ spec:
           - group: ''
             kind: Secret
             name: wibrow-dev-production-tls
-          # A LAN-only cloudsnacks.dev host; Envoy selects the certificate on SNI.
-          - group: ''
-            kind: Secret
-            name: kattle-cloudsnacks-dev-production-tls
           # *.cloudsnacks.dev
           - group: ''
             kind: Secret
