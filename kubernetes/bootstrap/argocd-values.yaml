@@ -21,26 +21,30 @@ configs:
     # Read-only API account for the ToolHive ArgoCD MCP server (token in Infisical)
     accounts.mcp: apiKey
     kustomize.buildOptions: --enable-helm --load-restrictor LoadRestrictionsNone
-    # Kattle's Applications (kro instances): healthy when kro reports Ready.
-    resource.customizations.health.kattle.dev_Application: |
-      hs = {status = "Progressing", message = "waiting for kro"}
-      if obj.status == nil then
-        return hs
-      end
-      if obj.status.state == "ERROR" or obj.status.state == "FAILED" then
-        hs.status = "Degraded"
-      end
-      if obj.status.conditions ~= nil then
-        for _, c in ipairs(obj.status.conditions) do
-          if c.type == "Ready" then
-            hs.message = c.message or c.reason or ""
-            if c.status == "True" then
-              hs.status = "Healthy"
+    # kro instances of kind Application in any *.dev group: healthy when kro
+    # reports Ready. A glob needs the resource.customizations form; the
+    # per-key form cannot hold a "*".
+    resource.customizations: |
+      "*.dev/Application":
+        health.lua: |
+          hs = {status = "Progressing", message = "waiting for kro"}
+          if obj.status == nil then
+            return hs
+          end
+          if obj.status.state == "ERROR" or obj.status.state == "FAILED" then
+            hs.status = "Degraded"
+          end
+          if obj.status.conditions ~= nil then
+            for _, c in ipairs(obj.status.conditions) do
+              if c.type == "Ready" then
+                hs.message = c.message or c.reason or ""
+                if c.status == "True" then
+                  hs.status = "Healthy"
+                end
+              end
             end
           end
-        end
-      end
-      return hs
+          return hs
     dex.config: |
       connectors:
         - type: github
