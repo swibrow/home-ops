@@ -63,6 +63,9 @@ apiVersion: v1alpha1
 kind: SysctlConfig
 params:
   net.ipv6.conf.all.forwarding: "1"
+  # Talos sets 0 by default. kagent's Agent Substrate runs each agent in a gVisor sandbox,
+  # which needs user namespaces; with 0, runsc create fails with ENOSPC.
+  user.max_user_namespaces: "16384"
 # Workload isolation (sandboxd) moves kubelet and pods into their own PID/mount
 # namespace. Nodes upgraded in place keep the old behaviour; only regenerated
 # config flips it on. Opt out until the host-reaching workloads (NVIDIA CDI,
