@@ -69,7 +69,7 @@ spec:
           - group: ''
             kind: Secret
             name: pitwall-cloudsnacks-dev-production-tls
-          # Kattle's applications: <app>.cloudsnacks.dev.
+          # *.cloudsnacks.dev
           - group: ''
             kind: Secret
             name: cloudsnacks-dev-production-tls

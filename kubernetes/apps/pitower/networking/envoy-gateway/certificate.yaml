@@ -74,7 +74,7 @@ spec:
   dnsNames:
     - "kattle.cloudsnacks.dev"
 ---
-# Kattle's applications, internal and public: <app>.cloudsnacks.dev on both gateways.
+# <name>.cloudsnacks.dev, internal and public: on both gateways.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:

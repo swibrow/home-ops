@@ -1,5 +1,5 @@
 ---
-# kro.run/deletion-policy: Orphaned, which Kattle's golden path sets on what holds data.
+# Lets a definition mark what holds data with kro.run/deletion-policy: Orphaned.
 config:
   featureGates:
     DeletionPolicy: true

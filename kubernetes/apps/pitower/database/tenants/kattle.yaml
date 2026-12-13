@@ -5,6 +5,8 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: shared-kattle
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
   refreshInterval: 1h
   secretStoreRef:
@@ -32,6 +34,8 @@ apiVersion: postgresql.cnpg.io/v1
 kind: DatabaseRole
 metadata:
   name: kattle
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
   cluster:
     name: shared
@@ -45,6 +49,8 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: shared-kattle
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
   cluster:
     name: shared
