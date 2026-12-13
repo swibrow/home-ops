@@ -11,7 +11,7 @@ wifi:
 
   ap:
     ssid: "Sonoff Relay 01 Fallback"
-    password: !secret sonoff_relay_01_ap_password
+    password: !secret ap_password
 
 captive_portal:
 
