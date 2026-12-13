@@ -6,7 +6,7 @@ controllers:
       app:
         image:
           repository: ghostfolio/ghostfolio
-          tag: 3.103.0
+          tag: 3.104.0@sha256:07aeaa7845344c18bc322ea97c3a98875e81f58e096a4300373100eda33a3eaf
         env:
           NODE_ENV: production
           ROOT_URL: https://portfolio.wibrow.dev
