@@ -1,4 +1,9 @@
 ---
+# kro.run/deletion-policy: Orphaned, which Kattle's golden path sets on what holds data.
+config:
+  featureGates:
+    DeletionPolicy: true
+
 deployment:
   resources:
     limits: null
