@@ -21,7 +21,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/esphome/esphome
-          tag: 2026.11.2
+          tag: 2026.11.3@sha256:8a5dce607bbb74329710d272a093a77f4259cd5c57a072e59241f1239454f58f
         env:
           TZ: Europe/Zurich
         resources:
@@ -37,7 +37,7 @@ controllers:
       sync:
         image:
           repository: ghcr.io/esphome/esphome
-          tag: 2026.11.2
+          tag: 2026.11.3@sha256:8a5dce607bbb74329710d272a093a77f4259cd5c57a072e59241f1239454f58f
         command:
           - /bin/bash
           - -c
