@@ -6,7 +6,7 @@ controllers:
       app:
         image:
           repository: fireflyiii/core
-          tag: version-6.7.15
+          tag: version-6.7.16@sha256:f74358bb18f664fd6ad78bb6c3e4d5e3ae8be0787a0d45611fd7e443d5bc5386
         resources:
           requests:
             cpu: 15m
