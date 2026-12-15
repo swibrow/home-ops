@@ -14,7 +14,7 @@ resources:
 helmCharts:
   - name: kagent
     repo: oci://ghcr.io/kagent-dev/kagent/helm
-    version: 1.0.1
+    version: 1.0.2
     releaseName: kagent
     namespace: kagent
     valuesFile: values.yaml
