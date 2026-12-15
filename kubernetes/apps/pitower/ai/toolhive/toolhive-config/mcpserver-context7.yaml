@@ -10,7 +10,7 @@ kind: MCPServer
 metadata:
   name: context7
 spec:
-  image: ghcr.io/stacklok/dockyard/npx/context7:4.9.2
+  image: ghcr.io/stacklok/dockyard/npx/context7:4.9.9@sha256:10dcde90779bf0e3e7ff59ad738c8c04352c3987b460383f0ee573d56eaa6435
   transport: stdio
   proxyPort: 8080
   groupRef:
