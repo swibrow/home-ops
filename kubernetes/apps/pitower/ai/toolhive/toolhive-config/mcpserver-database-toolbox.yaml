@@ -140,7 +140,7 @@ spec:
     spec:
       initContainers:
         - name: generate-tools
-          image: alpine/k8s:1.37.3
+          image: alpine/k8s:1.37.4@sha256:cab28545efcaa712d0493994d01040683f625ee4db65aa43c37d8e666a65a887
           command: ["sh", "/scripts/generate.sh"]
           env:
             - name: HOME
