@@ -2,6 +2,8 @@ controllers:
   rex:
     type: statefulset
     replicas: 1
+    annotations:
+      reloader.stakater.com/auto: "true"
     pod:
       securityContext:
         runAsUser: 1001
@@ -36,6 +38,25 @@ controllers:
             chmod 700 "${HOME}/.ssh"
             chmod 600 "${HOME}/.ssh/authorized_keys"
 
+            # Same keys the laptop uses: the age key decrypts mise secrets and
+            # SOPS (topf), the SSH key reaches GitHub, the token drives gh.
+            install -m 600 /secrets.d/id_ed25519 "${HOME}/.ssh/id_ed25519"
+            ssh-keygen -y -f "${HOME}/.ssh/id_ed25519" > "${HOME}/.ssh/id_ed25519.pub"
+            github_key="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+            grep -qxF "${github_key}" "${HOME}/.ssh/known_hosts" 2>/dev/null \
+              || echo "${github_key}" >> "${HOME}/.ssh/known_hosts"
+            mkdir -p "${HOME}/.config/mise" "${HOME}/.kube"
+            install -m 600 /secrets.d/age.txt "${HOME}/.config/mise/age.txt"
+            install -m 600 /secrets.d/kubeconfig "${HOME}/.kube/pitower.yaml"
+
+            private="${HOME}/.config/dotfiles-private"
+            if [ -d "${private}/.git" ]; then
+              git -C "${private}" pull --ff-only || echo "[warn] dotfiles-private pull failed"
+            else
+              git clone git@github.com:swibrow/dotfiles-private.git "${private}" \
+                || echo "[warn] dotfiles-private clone failed"
+            fi
+
             cat > /tmp/sshd_config <<SSHD
             Port 2222
             # Rex finds its server socket under XDG_RUNTIME_DIR, which SSH
@@ -57,13 +78,17 @@ controllers:
 
             # $HOME is a PVC, so this is a no-op re-apply after the first start.
             # The "container" profile skips the Homebrew scripts and the private
-            # layer, which needs a GitHub key the pod does not have.
+            # layer, which is cloned above instead.
             chezmoi init --apply --force \
               --promptString "Git email=15628653+swibrow@users.noreply.github.com" \
               --promptString "Git user name=Samuel" \
               --promptString "GPG signing key=" \
               --promptString "Profile (arch, linux-dev, container)=container" \
               "${DOTFILES_REPO}" || echo "[warn] chezmoi apply failed"
+
+            # After chezmoi, which rewrites ~/.config/gh/hosts.yml without a token.
+            gh auth login --hostname github.com --git-protocol https --with-token < /secrets.d/gh_token \
+              || echo "[warn] gh auth login failed"
 
             # Detached and persistent; sessions are restored from
             # ~/.local/state/rex on the PVC after a pod restart.
@@ -107,6 +132,14 @@ persistence:
         app:
           - path: /data/ssh
             subPath: ssh-host-keys
+  secrets:
+    type: secret
+    name: rex-secret
+    advancedMounts:
+      rex:
+        app:
+          - path: /secrets.d
+            readOnly: true
   authorized-keys:
     type: configMap
     name: rex-authorized-keys
