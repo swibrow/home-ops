@@ -14,7 +14,7 @@ database:
   secret: garrison-db-secret
   secretKey: DB_URL
 keep:
-  image: ghcr.io/swibrow/garrison-keep:v0.62.5@sha256:73fb291dc4b56b6219e55417189de9addf6427631dbd1a95203aaf0f846bcc32
+  image: ghcr.io/swibrow/garrison-keep:v0.62.6@sha256:3031dfb1ca9635c3545b62eddf04cd516978ce80834d9a01c3a5f92b7ad2a500
   imagePullPolicy: IfNotPresent
   # The keep's own agents through agentgateway, same as the raids. Plain
   # routing only — the client key rides in ANTHROPIC_CUSTOM_HEADERS from the secret
