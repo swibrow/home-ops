@@ -37,7 +37,7 @@ controllers:
       brand:
         image:
           repository: joseluisq/static-web-server
-          tag: 2.44.3
+          tag: 2.44.4@sha256:9816c7236b4ff2b591f0866870943efd56887803bf6fd4e7d7195790933b58d9
         env:
           SERVER_PORT: &brandPort 8080
           SERVER_ROOT: /var/www
