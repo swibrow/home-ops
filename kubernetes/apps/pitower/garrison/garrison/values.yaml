@@ -120,7 +120,7 @@ secrets:
     #
     # ANTHROPIC_BASE_URL is the llm.wibrow.dev hostname, not the
     # ai/agentgateway ClusterIP: runner sandboxes are fenced out of private ranges
-    # (networkPolicy below), and the envoy-internal:443 rule is what makes the
+    # (networkPolicy below), and the envoy-external:443 rule is what makes the
     # hostname reachable. A cluster-local URL here would silently fail.
     runnerProviderKeys:
       - MEMINI_API_KEY
@@ -168,6 +168,18 @@ networkPolicy:
           podSelector:
             matchLabels:
               gateway.networking.k8s.io/gateway-name: envoy-internal
+      ports:
+        - protocol: TCP
+          port: 10443
+    # agentgateway (ai/agentgateway): llm.wibrow.dev is on envoy-external, which
+    # resolves to its LoadBalancer IP on the LAN, also in the blocked range.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: networking
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: envoy-external
       ports:
         - protocol: TCP
           port: 10443
