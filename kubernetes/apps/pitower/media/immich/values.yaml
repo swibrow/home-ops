@@ -9,7 +9,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/immich-app/immich-server
-          tag: v3.4.2
+          tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
         env:
           TZ: Europe/Zurich
           IMMICH_PORT: &serverPort 2283
