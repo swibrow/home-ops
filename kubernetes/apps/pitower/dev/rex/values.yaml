@@ -5,6 +5,8 @@ controllers:
     annotations:
       reloader.stakater.com/auto: "true"
     pod:
+      # rex-sandbox (dotfiles) uses this token for rex-sandbox/claude/rbac.yaml.
+      automountServiceAccountToken: true
       securityContext:
         runAsUser: 1001
         runAsGroup: 1001
