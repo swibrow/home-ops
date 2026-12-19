@@ -10,7 +10,7 @@ commonAnnotations:
 helmCharts:
   - name: substrate
     repo: oci://ghcr.io/kagent-dev/substrate/helm
-    version: 1.0.1
+    version: 1.1.0
     releaseName: substrate
     namespace: ate-system
     valuesFile: values.yaml
