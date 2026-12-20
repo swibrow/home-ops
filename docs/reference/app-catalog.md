@@ -43,7 +43,7 @@ Catalog of every application in `kubernetes/apps/pitower/`, organized by categor
 | Name | Chart | Gateway | URL | Description |
 |:-----|:------|:--------|:----|:------------|
 | agent-sandbox | manifests | -- | -- | Kubernetes `agent-sandbox` controller and CRDs (vendored release) |
-| agentgateway | agentgateway | internal | `llm.wibrow.dev`, `agentgateway.wibrow.dev` | LLM gateway: one OpenAI-compatible endpoint for local and hosted models |
+| agentgateway | agentgateway | external (API), internal (UI) | `llm.wibrow.dev`, `agentgateway.wibrow.dev` | LLM gateway: one OpenAI-compatible endpoint for local and hosted models |
 | ai-training | manifests | -- | -- | Fine-tuning `train` WorkflowTemplate, its PVC and GPU claim ([Model Training](../applications/model-training.md)) |
 | browser-use | app-template | internal | `browser-use.wibrow.dev`, `browser-vnc.wibrow.dev` | Browser automation agent with VNC view |
 | comfyui | app-template | internal | `comfyui.wibrow.dev` | Node-based image generation UI |

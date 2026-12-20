@@ -23,7 +23,7 @@ jobs:
       - name: Install kubectl
         env:
           # renovate: datasource=github-releases depName=kubernetes/kubernetes
-          KUBECTL_VERSION: v1.37.4
+          KUBECTL_VERSION: v1.38.0
         run: |
           set -euo pipefail
           install -d "$HOME/.local/bin"
@@ -35,7 +35,7 @@ jobs:
       - name: Install gh CLI
         env:
           # renovate: datasource=github-releases depName=cli/cli
-          GH_VERSION: v2.106.1
+          GH_VERSION: v2.108.0
         run: |
           set -euo pipefail
           install -d "$HOME/.local/bin"

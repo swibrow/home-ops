@@ -9,7 +9,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/debpalash/voicestudio
-          tag: 0.6.0@sha256:a52dc70594ab8f47e70c53cd6e041bbd16b27fe7c196e359c4b102ebdbb79d06
+          tag: 0.6.1@sha256:84ceb32078bc2f6bb74940c8452ad5affcad60ad14985464f3d99bb893046a99
         env:
           TZ: Europe/Zurich
           OMNIVOICE_DATA_DIR: /app/omnivoice_data

@@ -7,6 +7,41 @@ resources:
   - pvc.yaml
   - configmap.yaml
   - dnsendpoint.yaml
+  - externalsecret.yaml
+components:
+  - ../../../../components/kopiur
+configMapGenerator:
+  - name: kopiur-config
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - APP_NAME=rex-kopiur
+      - CLAIM_NAME=rex-data
+patches:
+  # rex-data is openebs hostpath, which has no CSI snapshots, so kopia reads it in
+  # place; the dev image fixes the user at uid 1001; tool and package caches rebuild.
+  - target:
+      kind: SnapshotPolicy
+      name: rex-kopiur
+    patch: |
+      - op: replace
+        path: /spec/copyMethod
+        value: Direct
+      - op: remove
+        path: /spec/volumeSnapshotClassName
+      - op: replace
+        path: /spec/mover/securityContext/runAsUser
+        value: 1001
+      - op: replace
+        path: /spec/mover/securityContext/runAsGroup
+        value: 1001
+      - op: add
+        path: /spec/files
+        value:
+          ignoreRules:
+            - /home/.cache/
+            - /home/.local/share/mise/
+            - /home/.npm/
 helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm

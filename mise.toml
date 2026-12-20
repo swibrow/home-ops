@@ -1,11 +1,11 @@
 [tools]
 talosctl = "1.14.8"
-kubectl = "1.37.4"
+kubectl = "1.38.0"
 kustomize = "5.8.3"
 helm = "4.3.3"
 sops = "3.13.3"
 jq = "1.8.2"
-vcluster = "0.38.0"
+vcluster = "0.38.1"
 
 [env]
 MEMINI_NAMESPACE = "home-ops"

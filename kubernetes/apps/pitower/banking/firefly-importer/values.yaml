@@ -6,7 +6,7 @@ controllers:
       app:
         image:
           repository: fireflyiii/data-importer
-          tag: version-2.3.10
+          tag: version-2.3.12@sha256:a63769142257d4a49b6f94e8bd283e836dbc91c5b5d7847b67b1166d7f815da7
         resources:
           requests:
             cpu: 15m

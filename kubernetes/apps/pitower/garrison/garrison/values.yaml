@@ -14,7 +14,7 @@ database:
   secret: garrison-db-secret
   secretKey: DB_URL
 keep:
-  image: ghcr.io/swibrow/garrison-keep:v0.62.3@sha256:bcf4fdfcf6dca31f0cad710d629bd859bedf9a4feddf80444245cc0a1ae83301
+  image: ghcr.io/swibrow/garrison-keep:v0.62.6@sha256:3031dfb1ca9635c3545b62eddf04cd516978ce80834d9a01c3a5f92b7ad2a500
   imagePullPolicy: IfNotPresent
   # The keep's own agents through agentgateway, same as the raids. Plain
   # routing only — the client key rides in ANTHROPIC_CUSTOM_HEADERS from the secret
@@ -41,7 +41,7 @@ keep:
 # fanned out to every namespace by security/external-secrets/ghcr-pull-secret.
 imagePullSecret: ghcr-pull-secret
 runner:
-  image: ghcr.io/swibrow/garrison-runner:v0.62.3@sha256:757e0c43522d4fa7b5d1a1758c3e96380c439001a9e04052e32788376f89343b
+  image: ghcr.io/swibrow/garrison-runner:v0.62.6@sha256:922d36194190828cc7b12bee0a74659e2014183efb6f58f5fb07103b2ce33b08
   namespace: garrison
 harness: claude
 launcher: sandbox
@@ -120,7 +120,7 @@ secrets:
     #
     # ANTHROPIC_BASE_URL is the llm.wibrow.dev hostname, not the
     # ai/agentgateway ClusterIP: runner sandboxes are fenced out of private ranges
-    # (networkPolicy below), and the envoy-internal:443 rule is what makes the
+    # (networkPolicy below), and the envoy-external:443 rule is what makes the
     # hostname reachable. A cluster-local URL here would silently fail.
     runnerProviderKeys:
       - MEMINI_API_KEY
@@ -168,6 +168,18 @@ networkPolicy:
           podSelector:
             matchLabels:
               gateway.networking.k8s.io/gateway-name: envoy-internal
+      ports:
+        - protocol: TCP
+          port: 10443
+    # agentgateway (ai/agentgateway): llm.wibrow.dev is on envoy-external, which
+    # resolves to its LoadBalancer IP on the LAN, also in the blocked range.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: networking
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: envoy-external
       ports:
         - protocol: TCP
           port: 10443
