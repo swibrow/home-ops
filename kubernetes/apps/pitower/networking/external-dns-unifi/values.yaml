@@ -2,6 +2,7 @@ fullnameOverride: external-dns-unifi
 logLevel: info
 domainFilters:
   - wibrow.dev
+  - cloudsnacks.dev
 provider:
   name: webhook
   webhook:
