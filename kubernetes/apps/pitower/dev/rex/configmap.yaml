@@ -7,3 +7,4 @@ metadata:
 data:
   authorized_keys: |
     ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/GhH0lTfvk17mg/U0R6apV19Y28bJ/eoS0gjR+pteU
+    ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBItiB5HuLqZSfJoR4NL+U4M78ke9wrPMM3O3AoE8mCFhfb/8bT1/QUOfrse5pqx/ieBjce7jTWQdFH+MR6umePM= rex@iPhone
