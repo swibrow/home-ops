@@ -29,7 +29,7 @@ helmCharts:
       atelet:
         # atelet pulls agents' own images itself, anonymously unless a kubelet
         # image credential provider answers for them. Private images under
-        # ghcr.io/cloudsnacks/ get the read-only credentials in the Secret
+        # ghcr.io/cloudsnacks/ get the credentials in the Secret
         # atelet-registry-credentials (username, password), written by another
         # repository. Until it exists those pulls stay anonymous.
         imageCredentialProviderConfigYAML: |
