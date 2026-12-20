@@ -86,6 +86,13 @@ spec:
               value: "http://otel-collector.monitoring.svc.cluster.local:4318"
             - name: PATH
               value: /opt/github-bin:/home/dev/.local/bin:/home/dev/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+            # Cloned repos' mise.toml: skip the trust prompt, and tolerate
+            # age-encrypted values (no key here). tmux is a mise shim, so
+            # either one would otherwise stop the session from starting.
+            - name: MISE_TRUSTED_CONFIG_PATHS
+              value: /workspace
+            - name: MISE_AGE_STRICT
+              value: "false"
             # session.sh seeds .claude.json here to skip onboarding.
             - name: CLAUDE_CONFIG_DIR
               value: /home/dev/.claude
