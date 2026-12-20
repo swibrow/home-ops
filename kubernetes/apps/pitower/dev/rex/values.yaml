@@ -22,7 +22,7 @@ controllers:
         # reach over SSH (rex -S ssh://dev@10.20.10.236).
         image:
           repository: ghcr.io/cloudsnacks/dev-desktop
-          tag: 1.2.0
+          tag: 1.2.1
         command:
           - bash
           - -c
