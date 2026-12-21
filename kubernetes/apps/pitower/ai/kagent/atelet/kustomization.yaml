@@ -27,8 +27,81 @@ helmCharts:
         pathStyle: true
         credentialsSecret: kagent-rustfs-credentials
       atelet:
+        # atelet pulls agents' own images itself, anonymously unless a kubelet
+        # image credential provider answers for them. Private images under
+        # ghcr.io/cloudsnacks/ get the credentials in the Secret
+        # atelet-registry-credentials (username, password), written by another
+        # repository. Until it exists those pulls stay anonymous.
+        imageCredentialProviderConfigYAML: |
+          apiVersion: kubelet.config.k8s.io/v1
+          kind: CredentialProviderConfig
+          providers:
+            - name: file-credential-provider
+              apiVersion: credentialprovider.kubelet.k8s.io/v1
+              matchImages:
+                - ghcr.io/cloudsnacks/
+              defaultCacheDuration: 5m
+              args:
+                - --credentials-dir=/run/registry-credentials
+                - --match=ghcr.io/cloudsnacks/
+        # The chart mounts this host path; the patch below swaps it for an
+        # emptyDir the provider is copied into, so nodes need nothing.
+        imageCredentialProviderBinDir: /var/lib/atelet-credential-providers
         resources:
           requests:
             cpu: 50m
             memory: 256Mi
           limits: null
+
+patches:
+  - target:
+      kind: DaemonSet
+      name: atelet
+    patch: |
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: atelet
+      spec:
+        template:
+          spec:
+            initContainers:
+              - name: install-credential-provider
+                image: ghcr.io/cloudsnacks/file-credential-provider:1.0.0@sha256:af7033e600a938c8656998640706034eb191df74b04b91ae4cb0b1462c88b3b6
+                args:
+                  - install
+                  - /run/image-credential-provider/bin
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                      - ALL
+                  readOnlyRootFilesystem: true
+                  runAsNonRoot: true
+                  runAsUser: 1001
+                  runAsGroup: 1001
+                resources:
+                  requests:
+                    cpu: 10m
+                    memory: 16Mi
+                  limits:
+                    memory: 32Mi
+                volumeMounts:
+                  - name: image-credential-provider-bin
+                    mountPath: /run/image-credential-provider/bin
+            containers:
+              - name: atelet
+                volumeMounts:
+                  - name: registry-credentials
+                    mountPath: /run/registry-credentials
+                    readOnly: true
+            volumes:
+              - name: image-credential-provider-bin
+                hostPath: null
+                emptyDir:
+                  sizeLimit: 64Mi
+              - name: registry-credentials
+                secret:
+                  secretName: atelet-registry-credentials
+                  optional: true
+                  defaultMode: 0400
