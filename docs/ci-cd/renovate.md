@@ -92,7 +92,7 @@ All of these keep `ignoreTests: false`, so required checks must pass first.
 
 These packages are **never** auto-merged:
 
-`rook-ceph`, `rook-ceph-cluster`, anything matching `rook.ceph`, `cilium` and its images, `cloudnative-pg` and its images, `ghcr.io/siderolabs/installer`, `ghcr.io/siderolabs/talosctl`, `envoy-gateway`, `cert-manager`, `volsync`, `snapshot-controller`, `openebs`, `renovate-operator`.
+`rook-ceph`, `rook-ceph-cluster`, anything matching `rook.ceph`, `cilium` and its images, `cloudnative-pg` and its images, `ghcr.io/siderolabs/installer`, `ghcr.io/siderolabs/talosctl`, `envoy-gateway`, `cert-manager`, `volsync`, `snapshot-controller`, `openebs`, `renovate-operator`, the `substrate`, `substrate-atelet` and `substrate-podcert` charts.
 
 ### Allowed Versions (`.renovate/allowedVersions.json5`)
 
