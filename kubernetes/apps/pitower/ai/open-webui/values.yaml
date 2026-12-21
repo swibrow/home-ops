@@ -6,7 +6,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/open-webui/open-webui
-          tag: v0.14.0
+          tag: v0.14.3@sha256:49abb55aed2a250949a39c37078a997b8ab3df6a4dee1affc3e52f706349d076
         env:
           # Application
           WEBUI_URL: "https://chat.wibrow.dev"
