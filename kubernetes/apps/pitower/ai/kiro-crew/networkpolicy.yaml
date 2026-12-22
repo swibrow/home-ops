@@ -1,7 +1,8 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/v1.31.1/networkpolicy-networking-v1.json
 # Agents run arbitrary commands here, so keep them off the cluster and home
-# networks: public internet and DNS only. Only the internal gateway gets in.
+# networks: public internet, DNS and agentgateway only. Only the internal
+# gateway gets in.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -37,6 +38,13 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: agentgateway
+      ports:
+        - protocol: TCP
+          port: 80
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0

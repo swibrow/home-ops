@@ -1,5 +1,6 @@
 {
   "agent": {
+    "acp_backend": "opencode",
     "sandbox": "strict",
     "approval_mode": "interactive"
   },

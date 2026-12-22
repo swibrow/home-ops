@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: ai
 resources:
+  - ./externalsecret.yaml
   - ./networkpolicy.yaml
 components:
   - ../../../../components/pvc
@@ -15,11 +16,13 @@ configMapGenerator:
       - APP_NAME=kiro-crew-pvc
       - CLAIM_NAME=kiro-crew
       - STORAGE_SIZE=10Gi
-  - name: kiro-crew-seed
+  - name: kiro-crew-config
     options:
       disableNameSuffixHash: true
     files:
-      - config.json=config.json
+      - config.local.json=config.local.json
+      - install-opencode.py=install-opencode.py
+      - opencode.json=opencode.json
 helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm
