@@ -219,7 +219,7 @@ spec:
   policies:
     transformations:
       - field: model
-        expression: '"claude-opus-5"'
+        expression: '"claude-opus-5-6"'
 ---
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
