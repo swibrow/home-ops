@@ -2,7 +2,8 @@
 # Template for interactive Claude Code sessions opened by rex-sandbox
 # (dotfiles). Pods idle in the warm pool; rex-sandbox claims one and execs its
 # session script, which clones the repo into /workspace/<repo> and runs claude
-# under tmux so a dropped connection can reattach.
+# directly (no tmux, so Rex sees its agent status); a reconnect resumes it with
+# claude --continue.
 apiVersion: extensions.agents.x-k8s.io/v1beta1
 kind: SandboxTemplate
 metadata:
