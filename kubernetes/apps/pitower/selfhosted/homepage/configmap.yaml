@@ -207,6 +207,10 @@ data:
             icon: mdi-microphone
             href: https://voicestudio.wibrow.dev
             description: Transcription, dictation and voice cloning
+        - Kiro Crew:
+            icon: mdi-ghost
+            href: https://kiro-crew.wibrow.dev
+            description: AI agent workspace (trial)
     - Analytics:
         - Rybbit:
             icon: mdi-chart-line

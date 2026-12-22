@@ -1,0 +1,9 @@
+{
+  "agent": {
+    "sandbox": "strict",
+    "approval_mode": "interactive"
+  },
+  "dashboard": {
+    "url": "https://kiro-crew.wibrow.dev"
+  }
+}

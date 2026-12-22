@@ -1,0 +1,116 @@
+# Trial of Kiro Crew, no backups. config.json only seeds an empty volume; after
+# that the copy in the volume wins. The image's user is uid 1000.
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+controllers:
+  kiro-crew:
+    strategy: Recreate
+    initContainers:
+      seed:
+        image: &image
+          repository: ghcr.io/kirodotdev/kirocrew
+          tag: 0.16.1@sha256:a7c5bc8472bb7bffb5e83c39094a5e4863482d9aed706bbb67fdc11d847e3bbc
+        command:
+          - /bin/sh
+          - -ec
+          - |
+            home=/home/kirocrew/.kiro/crew
+            mkdir -p "$home"
+            chmod 700 "$home"
+            [ -f "$home/config.json" ] || install -m 600 /seed/config.json "$home/config.json"
+        securityContext: &hardened
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+    containers:
+      app:
+        image: *image
+        env:
+          TZ: Europe/Zurich
+          DO_NOT_TRACK: "1"
+          KIROCREW_STARTUP_LOGIN_LINK: "off"
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/live
+                port: 5476
+              periodSeconds: 5
+              failureThreshold: 60
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/live
+                port: 5476
+              periodSeconds: 30
+              timeoutSeconds: 5
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/ready
+                port: 5476
+              periodSeconds: 15
+              timeoutSeconds: 5
+        securityContext:
+          <<: *hardened
+          # The agent sandbox calls unshare and mount, which RuntimeDefault denies.
+          seccompProfile:
+            type: Unconfined
+        resources:
+          requests:
+            cpu: 250m
+            memory: 2Gi
+
+service:
+  app:
+    controller: kiro-crew
+    ports:
+      http:
+        port: 5476
+
+route:
+  app:
+    hostnames: [kiro-crew.wibrow.dev]
+    parentRefs:
+      - name: envoy-internal
+        namespace: networking
+        sectionName: https
+
+persistence:
+  home:
+    existingClaim: kiro-crew
+    globalMounts:
+      - path: /home/kirocrew
+  seed:
+    type: configMap
+    name: kiro-crew-seed
+    advancedMounts:
+      kiro-crew:
+        seed:
+          - path: /seed
+            readOnly: true
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp

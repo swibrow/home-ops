@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/kustomization.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai
+resources:
+  - ./networkpolicy.yaml
+components:
+  - ../../../../components/pvc
+configMapGenerator:
+  - name: pvc-config
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - APP_NAME=kiro-crew-pvc
+      - CLAIM_NAME=kiro-crew
+      - STORAGE_SIZE=10Gi
+  - name: kiro-crew-seed
+    options:
+      disableNameSuffixHash: true
+    files:
+      - config.json=config.json
+helmCharts:
+  - name: app-template
+    repo: oci://ghcr.io/bjw-s-labs/helm
+    version: 5.4.0
+    releaseName: kiro-crew
+    namespace: ai
+    valuesFile: values.yaml

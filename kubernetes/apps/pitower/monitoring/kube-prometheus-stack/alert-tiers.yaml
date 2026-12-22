@@ -54,7 +54,7 @@ prometheus:
         regex: (monitoring;(.*;)?(grafana|tempo|opentelemetry|otel-collector|unpoller|dozzle)|system;(.*;)?(dcgm-exporter|dra-driver-nvidia-gpu|nvidia-power-limit|headlamp)|networking;(.*;)?(external-dns-unifi|netboot|kromgo)|banking;(.*;)?firefly-importer|dev;(.*;)?propagit)([-;].*)?
         replacement: "3"
       - <<: *override
-        regex: (ai;(.*;)?(comfyui|strata|voicestudio|browser-use|playwright|open-terminal)|selfhosted;(.*;)?(it-tools|rrda|echo-server|whoami)|networking;(.*;)?openspeedtest)([-;].*)?
+        regex: (ai;(.*;)?(comfyui|strata|voicestudio|browser-use|playwright|open-terminal|kiro-crew)|selfhosted;(.*;)?(it-tools|rrda|echo-server|whoami)|networking;(.*;)?openspeedtest)([-;].*)?
         replacement: "4"
       - <<: *override
         regex: (ai;(.*;)?ai-training|vms;(.*;)?virt-launcher-dev)([-;].*)?
