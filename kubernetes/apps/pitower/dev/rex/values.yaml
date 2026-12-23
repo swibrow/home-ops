@@ -102,6 +102,15 @@ controllers:
             # ~/.local/state/rex on the PVC after a pod restart.
             rex server start
 
+            # Rexume (installed by hand on the PVC) tracks tasks agents hand to
+            # each other. Its installer only knows systemd, so run it here.
+            if [ -x "${HOME}/.local/bin/rexume" ]; then
+              (
+                export PATH="${HOME}/.local/bin:${PATH}"
+                while :; do rexume daemon || true; sleep 2; done
+              ) >> "${HOME}/.local/state/rexume/daemon.log" 2>&1 &
+            fi
+
             exec /usr/sbin/sshd -D -e -f /tmp/sshd_config
         env:
           TZ: Europe/Zurich
