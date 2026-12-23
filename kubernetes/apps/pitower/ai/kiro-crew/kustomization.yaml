@@ -20,9 +20,17 @@ configMapGenerator:
     options:
       disableNameSuffixHash: true
     files:
-      - config.local.json=config.local.json
-      - install-opencode.py=install-opencode.py
+      - config.json=config.json
       - opencode.json=opencode.json
+      - pi-models.json=pi-models.json
+      - pi-settings.json=pi-settings.json
+      - seed-config.py=seed-config.py
+  - name: kiro-crew-harnesses
+    options:
+      disableNameSuffixHash: true
+    files:
+      - package.json=harnesses/package.json
+      - package-lock.json=harnesses/package-lock.json
 helmCharts:
   - name: app-template
     repo: oci://ghcr.io/bjw-s-labs/helm

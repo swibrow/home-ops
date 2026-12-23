@@ -1,0 +1,4 @@
+{
+  "defaultProvider": "agentgateway",
+  "defaultModel": "local"
+}
