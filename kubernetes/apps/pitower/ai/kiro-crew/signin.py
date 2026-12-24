@@ -4,10 +4,11 @@ import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SITE = "https://crew.wibrow.dev/"
+PODS = ipaddress.ip_network("10.244.0.0/16")
 
 
-def from_this_pod(peer, local):
-    return peer == local or ipaddress.ip_address(peer).is_loopback
+def from_another_pod(peer, local):
+    return peer != local and ipaddress.ip_address(peer) in PODS
 
 
 def sign_in_link():
@@ -23,7 +24,9 @@ class SignIn(BaseHTTPRequestHandler):
 
     def do_GET(self):
         # Agents share this pod's network, and a link would make them the owner.
-        if from_this_pod(self.client_address[0], self.connection.getsockname()[0]):
+        # Through the Service they arrive from Cilium's 169.254.42.1, so allow only
+        # other pods; the NetworkPolicy narrows those to the internal gateway.
+        if not from_another_pod(self.client_address[0], self.connection.getsockname()[0]):
             self.send_error(403)
             return
         try:
