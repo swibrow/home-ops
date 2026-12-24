@@ -4,6 +4,6 @@
   "dependencies": {
     "@earendil-works/pi-coding-agent": "1.7.0",
     "opencode-linux-x64": "1.19.6",
-    "pi-acp": "0.0.35"
+    "pi-acp": "0.0.36"
   }
 }
