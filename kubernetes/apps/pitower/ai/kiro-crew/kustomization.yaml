@@ -26,6 +26,7 @@ configMapGenerator:
       - pi-models.json=pi-models.json
       - pi-settings.json=pi-settings.json
       - seed-config.py=seed-config.py
+      - signin.py=signin.py
   - name: kiro-crew-harnesses
     options:
       disableNameSuffixHash: true
