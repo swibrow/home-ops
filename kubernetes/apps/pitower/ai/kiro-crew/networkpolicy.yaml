@@ -24,7 +24,7 @@ spec:
               gateway.envoyproxy.io/owning-gateway-name: envoy-internal
       ports:
         - protocol: TCP
-          port: 5476
+          port: 8080
   egress:
     - to:
         - namespaceSelector:

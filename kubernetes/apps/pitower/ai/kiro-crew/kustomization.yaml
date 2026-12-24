@@ -6,6 +6,7 @@ namespace: ai
 resources:
   - ./externalsecret.yaml
   - ./networkpolicy.yaml
+  - ./securitypolicy.yaml
 components:
   - ../../../../components/pvc
 configMapGenerator:
