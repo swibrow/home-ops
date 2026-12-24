@@ -1,6 +1,6 @@
 ---
-# Kiro Crew has no OIDC of its own and its agents run commands, so Kanidm gates
-# the whole app. The Kanidm client `kiro-crew` is scoped to the admins group.
+# Kiro Crew has no OIDC of its own, so Kanidm gates the route that starts its
+# sessions. The Kanidm client `kiro-crew` is scoped to the admins group.
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/refs/heads/main/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy

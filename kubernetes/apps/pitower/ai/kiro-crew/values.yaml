@@ -150,16 +150,18 @@ service:
         port: 8081
 
 route:
+  # Kiro Crew's own session guards these paths, and only signin.py starts one. They
+  # skip Kanidm because its tokens last 15 minutes, and the dashboard's parallel
+  # requests reuse the refresh token, which makes Kanidm end the login.
   app:
     hostnames: [crew.wibrow.dev]
-    parentRefs:
+    parentRefs: &gateway
       - name: envoy-internal
         namespace: networking
         sectionName: https
-    # Kanidm (securitypolicy.yaml) is the only login. Opening the site without a
-    # Kiro Crew session goes to signin.py, which starts one; /sso forces a new one.
     rules:
       - matches:
+          - path: { type: PathPrefix, value: / }
           - path: { type: Exact, value: / }
             queryParams:
               - { type: RegularExpression, name: token, value: .+ }
@@ -169,17 +171,23 @@ route:
         backendRefs:
           - identifier: app
             port: http
+  # Opening the site without a session logs in with Kanidm, then signin.py starts
+  # one; /sso forces a new one. securitypolicy.yaml targets this route by name, and
+  # without it anyone on the network could sign in, so never rename it.
+  signin:
+    forceRename: "{{ .Release.Name }}"
+    annotations:
+      gatus.home-operations.com/enabled: "false"
+    hostnames: [crew.wibrow.dev]
+    parentRefs: *gateway
+    rules:
       - matches:
           - path: { type: Exact, value: / }
           - path: { type: Exact, value: /sso }
+          - path: { type: Exact, value: /oauth2/callback }
         backendRefs:
           - identifier: app
             port: signin
-      - matches:
-          - path: { type: PathPrefix, value: / }
-        backendRefs:
-          - identifier: app
-            port: http
 
 persistence:
   home:
