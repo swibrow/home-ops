@@ -128,7 +128,7 @@ service:
 
 route:
   app:
-    hostnames: [kiro-crew.wibrow.dev]
+    hostnames: [crew.wibrow.dev]
     parentRefs:
       - name: envoy-internal
         namespace: networking
