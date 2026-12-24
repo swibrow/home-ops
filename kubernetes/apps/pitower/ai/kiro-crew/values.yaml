@@ -74,6 +74,14 @@ controllers:
     containers:
       app:
         image: *image
+        # signin.py has to run here: Kiro Crew only issues owner links to processes
+        # in its own container.
+        command:
+          - /bin/sh
+          - -c
+          - |
+            while :; do python3 -I /config/signin.py; sleep 2; done &
+            exec kirocrew-entrypoint gateway
         env:
           TZ: Europe/Zurich
           DO_NOT_TRACK: "1"
@@ -138,6 +146,8 @@ service:
     ports:
       http:
         port: 8080
+      signin:
+        port: 8081
 
 route:
   app:
@@ -146,6 +156,30 @@ route:
       - name: envoy-internal
         namespace: networking
         sectionName: https
+    # Kanidm (securitypolicy.yaml) is the only login. Opening the site without a
+    # Kiro Crew session goes to signin.py, which starts one; /sso forces a new one.
+    rules:
+      - matches:
+          - path: { type: Exact, value: / }
+            queryParams:
+              - { type: RegularExpression, name: token, value: .+ }
+          - path: { type: Exact, value: / }
+            headers:
+              - { type: RegularExpression, name: Cookie, value: "(.*; ?)?mc_token_5476=.+" }
+        backendRefs:
+          - identifier: app
+            port: http
+      - matches:
+          - path: { type: Exact, value: / }
+          - path: { type: Exact, value: /sso }
+        backendRefs:
+          - identifier: app
+            port: signin
+      - matches:
+          - path: { type: PathPrefix, value: / }
+        backendRefs:
+          - identifier: app
+            port: http
 
 persistence:
   home:
