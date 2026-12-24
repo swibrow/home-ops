@@ -1,0 +1,23 @@
+{
+  "providers": {
+    "agentgateway": {
+      "baseUrl": "http://agentgateway.ai.svc.cluster.local/v1",
+      "api": "openai-completions",
+      "apiKey": "!cat /secrets/agentgateway/AGENTGATEWAY_API_KEY",
+      "models": [
+        {
+          "id": "local",
+          "name": "Local (free)",
+          "contextWindow": 262144,
+          "maxTokens": 16384
+        },
+        {
+          "id": "claude-sonnet",
+          "name": "Claude Sonnet (API credits)",
+          "contextWindow": 200000,
+          "maxTokens": 32000
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,7 @@
 {
   "agent": {
+    "acp_backend": "opencode",
+    "member_acp_backend": "pi",
     "sandbox": "strict",
     "approval_mode": "interactive"
   },

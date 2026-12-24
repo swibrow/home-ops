@@ -1,8 +1,13 @@
-# Trial of Kiro Crew, no backups. config.json only seeds an empty volume; after
-# that the copy in the volume wins. The image's user is uid 1000.
+# Trial of Kiro Crew, no backups. OpenCode or Pi runs the agents on agentgateway
+# models, so no Kiro account is involved. Pick the engine in Settings > Agent Harness;
+# config.json only fills in settings that are unset. OpenCode cannot run Bots, so
+# those default to Pi. The image's user is uid 1000.
 defaultPodOptions:
   automountServiceAccountToken: false
   enableServiceLinks: false
+  # harnesses/package.json pins the x64 build of OpenCode.
+  nodeSelector:
+    kubernetes.io/arch: amd64
   securityContext:
     runAsNonRoot: true
     runAsUser: 1000
@@ -15,8 +20,10 @@ defaultPodOptions:
 controllers:
   kiro-crew:
     strategy: Recreate
+    annotations:
+      reloader.stakater.com/auto: "true"
     initContainers:
-      seed:
+      config:
         image: &image
           repository: ghcr.io/kirodotdev/kirocrew
           tag: 0.16.1@sha256:a7c5bc8472bb7bffb5e83c39094a5e4863482d9aed706bbb67fdc11d847e3bbc
@@ -27,7 +34,13 @@ controllers:
             home=/home/kirocrew/.kiro/crew
             mkdir -p "$home"
             chmod 700 "$home"
-            [ -f "$home/config.json" ] || install -m 600 /seed/config.json "$home/config.json"
+            python3 -I /config/seed-config.py /config/config.json "$home/config.json"
+            pi=/home/kirocrew/.pi/agent
+            mkdir -p "$pi"
+            install -m 600 /config/pi-models.json "$pi/models.json"
+            [ -f "$pi/settings.json" ] || install -m 600 /config/pi-settings.json "$pi/settings.json"
+            # Marks first-run setup done, which otherwise waits for a Kiro sign-in.
+            [ -f "$home/.kiro_cli_setup_complete" ] || (umask 077; echo complete > "$home/.kiro_cli_setup_complete")
         securityContext: &hardened
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -37,12 +50,36 @@ controllers:
           requests:
             cpu: 10m
             memory: 32Mi
+      harnesses:
+        image:
+          repository: docker.io/library/node
+          tag: 24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+        command:
+          - /bin/sh
+          - -ec
+          - |
+            cd /opt/harnesses
+            cp /harnesses/package.json /harnesses/package-lock.json .
+            npm ci --ignore-scripts --no-audit --no-fund
+            mkdir -p bin
+            cp /usr/local/bin/node bin/node
+        env:
+          HOME: /tmp
+          npm_config_cache: /tmp/npm
+        securityContext: *hardened
+        resources:
+          requests:
+            cpu: 10m
+            memory: 512Mi
     containers:
       app:
         image: *image
         env:
           TZ: Europe/Zurich
           DO_NOT_TRACK: "1"
+          OPENCODE_CONFIG: /config/opencode.json
+          OPENCODE_BIN: /opt/harnesses/node_modules/opencode-linux-x64/bin/opencode
+          PATH: /opt/harnesses/bin:/opt/harnesses/node_modules/.bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           KIROCREW_STARTUP_LOGIN_LINK: "off"
         probes:
           startup:
@@ -102,13 +139,36 @@ persistence:
     existingClaim: kiro-crew
     globalMounts:
       - path: /home/kirocrew
-  seed:
+  config:
     type: configMap
-    name: kiro-crew-seed
+    name: kiro-crew-config
+    globalMounts:
+      - path: /config
+        readOnly: true
+  harness-packages:
+    type: configMap
+    name: kiro-crew-harnesses
     advancedMounts:
       kiro-crew:
-        seed:
-          - path: /seed
+        harnesses:
+          - path: /harnesses
+            readOnly: true
+  harnesses:
+    type: emptyDir
+    advancedMounts:
+      kiro-crew:
+        harnesses:
+          - path: /opt/harnesses
+        app:
+          - path: /opt/harnesses
+            readOnly: true
+  agentgateway:
+    type: secret
+    name: kiro-crew
+    advancedMounts:
+      kiro-crew:
+        app:
+          - path: /secrets/agentgateway
             readOnly: true
   tmp:
     type: emptyDir

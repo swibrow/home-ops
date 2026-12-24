@@ -1,0 +1,28 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
+  "share": "disabled",
+  "enabled_providers": ["agentgateway"],
+  "model": "agentgateway/local",
+  "small_model": "agentgateway/local",
+  "provider": {
+    "agentgateway": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "agentgateway",
+      "options": {
+        "baseURL": "http://agentgateway.ai.svc.cluster.local/v1",
+        "apiKey": "{file:/secrets/agentgateway/AGENTGATEWAY_API_KEY}"
+      },
+      "models": {
+        "local": {
+          "name": "Local (free)",
+          "limit": { "context": 262144, "output": 16384 }
+        },
+        "claude-sonnet": {
+          "name": "Claude Sonnet (API credits)",
+          "limit": { "context": 200000, "output": 32000 }
+        }
+      }
+    }
+  }
+}
