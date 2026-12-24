@@ -118,13 +118,26 @@ controllers:
           requests:
             cpu: 250m
             memory: 2Gi
+      # Kiro Crew ties each login to the address it sees and ignores X-Forwarded-For,
+      # so with two gateway replicas it refused every request from the other one.
+      # Relaying over loopback gives it one fixed address; the headers pass through.
+      relay:
+        image:
+          repository: docker.io/alpine/socat
+          tag: 1.8.1.3@sha256:9377a8c05fe81402d2f68885eb417d485c02c1456b9ca6b8b60ce09064252908
+        args: ["TCP-LISTEN:8080,fork,reuseaddr", "TCP:127.0.0.1:5476"]
+        securityContext: *hardened
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
 
 service:
   app:
     controller: kiro-crew
     ports:
       http:
-        port: 5476
+        port: 8080
 
 route:
   app:

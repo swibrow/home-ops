@@ -1,0 +1,25 @@
+---
+# Kiro Crew has no OIDC of its own and its agents run commands, so Kanidm gates
+# the whole app. The Kanidm client `kiro-crew` is scoped to the admins group.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/refs/heads/main/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: kiro-crew
+spec:
+  # Keep the gateway-level CrowdSec bouncer (networking/envoy-gateway).
+  mergeType: StrategicMerge
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kiro-crew
+  oidc:
+    provider:
+      issuer: https://idm.wibrow.dev/oauth2/openid/kiro-crew
+    clientID: kiro-crew
+    clientSecret:
+      name: kiro-crew-oidc
+    redirectURL: https://crew.wibrow.dev/oauth2/callback
+    refreshToken: true
+    scopes:
+      - openid
