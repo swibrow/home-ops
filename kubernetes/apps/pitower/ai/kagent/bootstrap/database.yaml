@@ -73,7 +73,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: psql
-          image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+          image: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie@sha256:e0e62f175db53e4aa6b019b83c3999bb3db6ff04feb9325b7e311b59873c0c23
           command:
             - psql
             - $(DATABASE_URL)
@@ -178,7 +178,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: psql
-          image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+          image: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie@sha256:e0e62f175db53e4aa6b019b83c3999bb3db6ff04feb9325b7e311b59873c0c23
           command:
             - psql
             - $(DATABASE_URL)
