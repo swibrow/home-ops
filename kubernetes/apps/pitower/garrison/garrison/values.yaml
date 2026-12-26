@@ -41,7 +41,7 @@ keep:
 # fanned out to every namespace by security/external-secrets/ghcr-pull-secret.
 imagePullSecret: ghcr-pull-secret
 runner:
-  image: ghcr.io/swibrow/garrison-runner:v0.62.6@sha256:922d36194190828cc7b12bee0a74659e2014183efb6f58f5fb07103b2ce33b08
+  image: ghcr.io/swibrow/garrison-runner:v0.62.7@sha256:2c199eb5e74bb5eb9f24f6c3f5de177747d74b7e0bc95a2b6612f08f3e464079
   namespace: garrison
 harness: claude
 launcher: sandbox
