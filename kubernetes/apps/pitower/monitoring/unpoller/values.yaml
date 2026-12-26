@@ -7,7 +7,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/unpoller/unpoller
-          tag: v5.12.0
+          tag: v5.14.0@sha256:2b03f39d4a126e7f95e9acf623e361c686701201909fcf94dd2da777da871fdc
         env:
           TZ: Europe/Zurich
           # VLAN-20 address of the gateway, the same VLAN the cluster is on, so
