@@ -1,6 +1,6 @@
 {
   "agent": {
-    "acp_backend": "opencode",
+    "acp_backend": "claude",
     "member_acp_backend": "pi",
     "sandbox": "strict",
     "approval_mode": "interactive"
