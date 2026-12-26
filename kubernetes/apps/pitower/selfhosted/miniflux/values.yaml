@@ -13,7 +13,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/miniflux/miniflux
-          tag: 2.3.6-distroless
+          tag: 2.3.7-distroless@sha256:0e0f97ba1f908b026a53a79813971d87e449992b115a375a41e8006b043fc6ed
         env:
           BASE_URL: https://miniflux.wibrow.dev
           CREATE_ADMIN: "1"
