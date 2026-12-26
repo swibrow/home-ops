@@ -1,11 +1,11 @@
-# Trial of Kiro Crew, no backups. OpenCode or Pi runs the agents on agentgateway
-# models, so no Kiro account is involved. Pick the engine in Settings > Agent Harness;
+# Trial of Kiro Crew, no backups. OpenCode, Pi or Claude Code runs the agents on
+# agentgateway models, so no Kiro account is involved. Pick the engine in Settings > Agent Harness;
 # config.json only fills in settings that are unset. OpenCode cannot run Bots, so
 # those default to Pi. The image's user is uid 1000.
 defaultPodOptions:
   automountServiceAccountToken: false
   enableServiceLinks: false
-  # harnesses/package.json pins the x64 build of OpenCode.
+  # The harness paths below name the x64 builds of OpenCode and Claude Code.
   nodeSelector:
     kubernetes.io/arch: amd64
   securityContext:
@@ -89,6 +89,18 @@ controllers:
           OPENCODE_BIN: /opt/harnesses/node_modules/opencode-linux-x64/bin/opencode
           PATH: /opt/harnesses/bin:/opt/harnesses/node_modules/.bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           KIROCREW_STARTUP_LOGIN_LINK: "off"
+          # Claude Code on the Max subscription: agentgateway's *-max models forward
+          # CLAUDE_CODE_OAUTH_TOKEN. Never set ANTHROPIC_API_KEY or
+          # ANTHROPIC_AUTH_TOKEN, which would replace the subscription.
+          CLAUDE_CODE_EXECUTABLE: /opt/harnesses/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude
+          ANTHROPIC_BASE_URL: http://agentgateway.ai.svc.cluster.local
+          ANTHROPIC_DEFAULT_OPUS_MODEL: claude-opus-max
+          ANTHROPIC_DEFAULT_SONNET_MODEL: claude-sonnet-max
+          ANTHROPIC_DEFAULT_HAIKU_MODEL: claude-haiku-max
+          ANTHROPIC_DEFAULT_FABLE_MODEL: claude-fable-max
+        envFrom:
+          - secretRef:
+              name: kiro-crew-claude
         probes:
           startup:
             enabled: true
