@@ -94,6 +94,7 @@ controllers:
           # ANTHROPIC_AUTH_TOKEN, which would replace the subscription.
           CLAUDE_CODE_EXECUTABLE: /opt/harnesses/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude
           ANTHROPIC_BASE_URL: http://agentgateway.ai.svc.cluster.local
+          ANTHROPIC_MODEL: claude-opus-max
           ANTHROPIC_DEFAULT_OPUS_MODEL: claude-opus-max
           ANTHROPIC_DEFAULT_SONNET_MODEL: claude-sonnet-max
           ANTHROPIC_DEFAULT_HAIKU_MODEL: claude-haiku-max
