@@ -14,7 +14,7 @@ database:
   secret: garrison-db-secret
   secretKey: DB_URL
 keep:
-  image: ghcr.io/swibrow/garrison-keep:v0.62.6@sha256:3031dfb1ca9635c3545b62eddf04cd516978ce80834d9a01c3a5f92b7ad2a500
+  image: ghcr.io/swibrow/garrison-keep:v0.62.7
   imagePullPolicy: IfNotPresent
   # The keep's own agents through agentgateway, same as the raids. Plain
   # routing only — the client key rides in ANTHROPIC_CUSTOM_HEADERS from the secret
@@ -41,7 +41,7 @@ keep:
 # fanned out to every namespace by security/external-secrets/ghcr-pull-secret.
 imagePullSecret: ghcr-pull-secret
 runner:
-  image: ghcr.io/swibrow/garrison-runner:v0.62.6@sha256:922d36194190828cc7b12bee0a74659e2014183efb6f58f5fb07103b2ce33b08
+  image: ghcr.io/swibrow/garrison-runner:v0.62.7
   namespace: garrison
 harness: claude
 launcher: sandbox
