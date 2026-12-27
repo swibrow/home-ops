@@ -79,6 +79,15 @@ spec:
       url: http://otel-collector.monitoring.svc.cluster.local:4318
       protocol: HTTP
       path: /v1/traces
+      # A trace says how a call went, not who made it or what it said.
+      attributes:
+        remove:
+          - url.query
+          - jwt.sub
+          - client.address
+          - mcp.error.message
+          - mcp.resource.uri
+          - mcp.session.id
 ---
 # A request without a model gets `local`; the model router otherwise rejects it
 # with 400 missing_model. PreRouting, so it runs before the router picks a
