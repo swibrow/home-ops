@@ -53,6 +53,12 @@ credentialProvider:
   namespacePolicies:
     - atespace: kagent
       allowedNamespaces: [kagent]
+    # Only the Secrets with this label, in the atespace's own namespace.
+    - atespace: default-g-cloudsnacks
+      allowedNamespaces: [default-g-cloudsnacks]
+      secretSelector:
+        matchLabels:
+          credential-injection: sessions
   resources:
     requests:
       cpu: 10m
