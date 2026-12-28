@@ -50,6 +50,11 @@ spec:
             has(apiKey.key) || (has(jwt.sub) && jwt.sub in [
             "system:serviceaccount:selfhosted:mealie"
             ])
+          # A client key whose entry carries metadata.models may use only those.
+          # llm.* is still empty here, so the model is read from the body; a
+          # limited key is refused above the 2 MiB that are buffered.
+          - >-
+            !has(apiKey.models) || json(request.body).model in apiKey.models
     # An expression location is not stripped after auth like a header
     # location is, so drop the gateway key before it reaches a provider.
     headerModifiers:
