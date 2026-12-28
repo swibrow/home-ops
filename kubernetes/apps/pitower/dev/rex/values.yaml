@@ -78,7 +78,14 @@ controllers:
             Subsystem sftp internal-sftp
             SSHD
 
-            # $HOME is a PVC, so this is a no-op re-apply after the first start.
+            # $HOME is a PVC, and chezmoi init does not pull a checkout that is
+            # already there. --no-rebase, because the dotfiles set pull.rebase,
+            # which refuses to run with uncommitted edits.
+            dotfiles="${HOME}/.local/share/chezmoi"
+            if [ -d "${dotfiles}/.git" ]; then
+              git -C "${dotfiles}" pull --no-rebase --ff-only || echo "[warn] dotfiles pull failed"
+            fi
+
             # The "container" profile skips the Homebrew scripts and the private
             # layer, which is cloned above instead.
             chezmoi init --apply --force \
