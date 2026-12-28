@@ -14,8 +14,10 @@ spec:
     # below is what rejects a request carrying neither.
     apiKeyAuthentication:
       mode: Optional
-      secretRef:
-        name: agentgateway-client-keys
+      # Every Secret here with this label holds client keys. Without one that has it, every key is refused.
+      secretSelector:
+        matchLabels:
+          agentgateway-client-keys: "true"
       # Accepts the key from x-agentgateway-api-key (Claude Code on the Max
       # plan, whose Authorization carries the sk-ant-oat OAuth token; set via
       # ANTHROPIC_CUSTOM_HEADERS), x-api-key (Anthropic SDK), or
