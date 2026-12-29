@@ -4,6 +4,10 @@
 # list for eu-central-1 of 2026-12-28 (offer AmazonBedrock). The tags say which
 # API a model takes on bedrock-runtime; without them Ergo is sent to Converse, with
 # a reasoning effort written the way Claude takes it.
+# Ergo takes the Responses API, too, and openai_responses is left out on purpose:
+# Bedrock keeps what goes through it for 30 days unless each request says otherwise.
+# The gateway translates Responses and Messages to Chat Completions instead.
+# https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -17,7 +21,7 @@ data:
             "global.amazon.ergo-1.0": {
               "name": "Amazon Ergo 1.0 (Global)",
               "rates": {"input": "1", "output": "3", "cacheRead": "0.03", "cacheWrite": "1.25"},
-              "tags": ["runtime", "openai_completions", "openai_responses"]
+              "tags": ["runtime", "openai_completions"]
             },
             "eu.amazon.nova-2-lite-v1:0": {
               "name": "Nova 2 Lite (EU)",
