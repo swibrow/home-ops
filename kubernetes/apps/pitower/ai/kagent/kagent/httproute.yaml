@@ -1,6 +1,6 @@
 ---
-# LAN/VPN only. The controller runs with auth mode `insecure`, so anyone who
-# reaches this host can create agents and sandboxes.
+# LAN/VPN only, and behind a Kanidm login (securitypolicy.yaml): the controller
+# runs with auth mode `insecure`.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

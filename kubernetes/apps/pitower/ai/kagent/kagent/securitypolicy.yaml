@@ -1,0 +1,25 @@
+---
+# The controller runs with auth mode `insecure`, so whoever reaches this page can use every agent. Kanidm gates the
+# route; the client `kagent` is scoped to one group.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/refs/heads/main/gateway.envoyproxy.io/securitypolicy
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: kagent
+spec:
+  # Keep the gateway-level CrowdSec bouncer (networking/envoy-gateway).
+  mergeType: StrategicMerge
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kagent
+  oidc:
+    provider:
+      issuer: https://idm.wibrow.dev/oauth2/openid/kagent
+    clientID: kagent
+    clientSecret:
+      name: kagent-oidc
+    redirectURL: https://kagent.wibrow.dev/oauth2/callback
+    refreshToken: true
+    scopes:
+      - openid
