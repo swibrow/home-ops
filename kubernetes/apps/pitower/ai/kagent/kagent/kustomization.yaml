@@ -12,6 +12,7 @@ resources:
   - httproute.yaml
   - models-bedrock.yaml
   - networkpolicy.yaml
+  - securitypolicy.yaml
 
 helmCharts:
   - name: kagent
