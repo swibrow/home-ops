@@ -1,0 +1,35 @@
+---
+# Added to the gateway's built-in model catalog, which does not know Ergo and has
+# other prices for the Nova models. Dollars per million tokens, from the AWS price
+# list for eu-central-1 of 2026-12-28 (offer AmazonBedrock). The tags say which
+# API a model takes on bedrock-runtime; without them Ergo is sent to Converse, with
+# a reasoning effort written the way Claude takes it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentgateway-catalog-bedrock
+data:
+  catalog.json: |
+    {
+      "providers": {
+        "aws.bedrock": {
+          "models": {
+            "global.amazon.ergo-1.0": {
+              "name": "Amazon Ergo 1.0 (Global)",
+              "rates": {"input": "1", "output": "3", "cacheRead": "0.03", "cacheWrite": "1.25"},
+              "tags": ["runtime", "openai_completions", "openai_responses"]
+            },
+            "eu.amazon.nova-2-lite-v1:0": {
+              "name": "Nova 2 Lite (EU)",
+              "rates": {"input": "0.429", "output": "3.597", "cacheRead": "0.10725", "cacheWrite": "0"},
+              "tags": ["runtime"]
+            },
+            "eu.amazon.nova-lite-v1:0": {
+              "name": "Nova Lite (EU)",
+              "rates": {"input": "0.078", "output": "0.312", "cacheRead": "0.0195", "cacheWrite": "0.078"},
+              "tags": ["runtime"]
+            }
+          }
+        }
+      }
+    }

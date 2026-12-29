@@ -473,6 +473,13 @@ spec:
     model: "*"
   provider: Openrouter
   policies:
+    # The router skips a model that refuses the client and takes the next match,
+    # so without this a refused paid model (models-bedrock.yaml) lands here.
+    authorization:
+      action: Require
+      policy:
+        matchExpressions:
+          - '!(llm.requestModel in ["ergo", "nova-2-lite", "nova-lite"])'
     auth:
       secretRef:
         name: agentgateway-providers
