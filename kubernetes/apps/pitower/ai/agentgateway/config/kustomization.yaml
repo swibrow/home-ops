@@ -15,8 +15,11 @@ resources:
   - policy.yaml
   - models.yaml
   - models-openrouter.yaml
+  - models-bedrock.yaml
+  - catalog-bedrock.yaml
   - decisions.yaml
   - httproute.yaml
   - service.yaml
   - securitypolicy.yaml
   - networkpolicy.yaml
+  - prometheusrule.yaml

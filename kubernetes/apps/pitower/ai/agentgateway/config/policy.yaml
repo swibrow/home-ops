@@ -64,6 +64,17 @@ spec:
         remove:
           - x-agentgateway-api-key
           - x-api-key
+    # A brake for the paid models of models-bedrock.yaml, together and for all
+    # clients: input, cached and output tokens per hour. It counts once an answer
+    # is complete, so running requests can overshoot it, starts full after a
+    # restart, and answers 429, which the retry below does not repeat.
+    rateLimit:
+      conditional:
+        - condition: 'llm.requestModel in ["ergo", "nova-2-lite", "nova-lite"]'
+          policy:
+            local:
+              - tokens: 5000000
+                unit: Hours
     timeouts:
       request: 600s
     retry:

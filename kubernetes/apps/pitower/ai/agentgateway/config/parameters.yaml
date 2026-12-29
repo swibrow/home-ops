@@ -8,6 +8,20 @@ spec:
   service:
     spec:
       type: ClusterIP
+  # IRSA: amazon-eks-pod-identity-webhook gives new pods the credentials of
+  # terraform/general/bedrock.tf, for models-bedrock.yaml.
+  serviceAccount:
+    metadata:
+      annotations:
+        eks.amazonaws.com/role-arn: arn:aws:iam::633355703129:role/pitower-agentgateway-bedrock
+  # For the exchange of the token at STS; the webhook sets no Region.
+  env:
+    - name: AWS_REGION
+      value: eu-central-1
+  modelCatalog:
+    sources:
+      - configMap:
+          name: agentgateway-catalog-bedrock
   # The admin interface serves the built-in UI, which is read-only in xDS
   # mode (it renders the gateway dump). It binds loopback by default and has
   # no auth of its own, so it is opened pod-wide here and fenced by

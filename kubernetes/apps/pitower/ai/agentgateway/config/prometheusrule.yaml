@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/monitoring.coreos.com/prometheusrule_v1.json
+# What the models on Bedrock cost, counted by the gateway with the prices in
+# catalog-bedrock.yaml. A model without a price there counts as free.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: agentgateway-spend
+spec:
+  groups:
+    - name: agentgateway-spend.rules
+      rules:
+        - alert: BedrockSpendDay
+          annotations:
+            summary: >-
+              The Bedrock models behind agentgateway cost
+              {{ $value | printf "%.2f" }} dollars in the last 24 hours.
+          expr: |
+            sum(increase(agentgateway_gen_ai_client_cost_usd_total{gen_ai_system="aws.bedrock"}[24h])) > 5
+          labels:
+            severity: warning
+            namespace: ai
+            notify: ntfy
+        # The pace of 20 dollars in 30 days. Prometheus keeps 10 days, so a window
+        # of 30 would silently see only those.
+        - alert: BedrockSpendPace
+          annotations:
+            summary: >-
+              The Bedrock models behind agentgateway cost
+              {{ $value | printf "%.2f" }} dollars in the last 9 days, which is
+              more than 20 dollars in 30 days.
+          expr: |
+            sum(increase(agentgateway_gen_ai_client_cost_usd_total{gen_ai_system="aws.bedrock"}[9d])) > 6
+          labels:
+            severity: warning
+            namespace: ai
+            notify: ntfy

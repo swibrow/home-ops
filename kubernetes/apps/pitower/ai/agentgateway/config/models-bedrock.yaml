@@ -1,0 +1,88 @@
+# Amazon models on Bedrock, paid per token. The gateway signs with the IAM role of
+# its ServiceAccount (terraform/general/bedrock.tf, parameters.yaml); no key is
+# stored. Only a client key that names a model, in metadata.models or in
+# metadata.paidModels, may use it.
+#
+# A new model also goes into bedrock.tf, catalog-bedrock.yaml (its price: without
+# one it counts as free), the two lists in policy.yaml and models.yaml that name
+# the paid models, and externalsecret.yaml.
+---
+# Processed in any commercial AWS Region; there is no European profile. For US
+# Regions only, take us.amazon.ergo-1.0 with a US region, here, in bedrock.tf and
+# in catalog-bedrock.yaml.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: ergo
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: http
+  provider: Bedrock
+  bedrock:
+    region: eu-central-1
+  policies:
+    auth:
+      aws: {}
+    authorization:
+      policy:
+        matchExpressions:
+          - '"ergo" in apiKey.models'
+          - '"ergo" in apiKey.paidModels'
+    transformations:
+      - field: model
+        expression: '"global.amazon.ergo-1.0"'
+---
+# Processed in EU Regions only. Reads pictures.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: nova-2-lite
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: http
+  provider: Bedrock
+  bedrock:
+    region: eu-central-1
+  policies:
+    auth:
+      aws: {}
+    authorization:
+      policy:
+        matchExpressions:
+          - '"nova-2-lite" in apiKey.models'
+          - '"nova-2-lite" in apiKey.paidModels'
+    transformations:
+      - field: model
+        expression: '"eu.amazon.nova-2-lite-v1:0"'
+---
+# Processed in EU Regions only. Reads pictures.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: nova-lite
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway
+      sectionName: http
+  provider: Bedrock
+  bedrock:
+    region: eu-central-1
+  policies:
+    auth:
+      aws: {}
+    authorization:
+      policy:
+        matchExpressions:
+          - '"nova-lite" in apiKey.models'
+          - '"nova-lite" in apiKey.paidModels'
+    transformations:
+      - field: model
+        expression: '"eu.amazon.nova-lite-v1:0"'
