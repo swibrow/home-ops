@@ -46,6 +46,11 @@ providers:
     apiKeySecretKey: OPENAI_API_KEY
     config:
       baseUrl: http://agentgateway.ai.svc.cluster.local/v1
+      # The chart's default is responses. llama.cpp answers its second turn with
+      # 400 "Cannot determine type of 'item'", because kagent leaves out the type
+      # of the earlier answer. An agent on the codex harness speaks only responses
+      # and needs a ModelConfig of its own.
+      apiFormat: chatCompletions
 
 ui:
   resources:
