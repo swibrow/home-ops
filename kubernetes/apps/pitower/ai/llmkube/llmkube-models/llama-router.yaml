@@ -89,6 +89,16 @@ data:
     threads = 12
     threads-batch = 12
     fit = off
+
+    ; Sampling and image tokens are Meta's recommended settings.
+    [glimmer15-30b]
+    model = /model-cache/router/glimmer15-30b/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+    mmproj = /model-cache/router/glimmer15-30b/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf
+    ctx-size = 262144
+    image-max-tokens = 4096
+    temp = 1.0
+    top-p = 0.95
+    top-k = 64
 ---
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
@@ -99,9 +109,10 @@ spec:
   # llmkube-gpu-pro4000 resource claim.
   modelRef: qwen38-27b-abliterated
   runtime: llamacpp-router
-  # qwen4exp (flash-next) needs >= b10660 and qwen4 >= b12973. The PRO 4000
-  # (sm_120) was benchmarked with b11096.
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973
+  # qwen4exp (flash-next) needs >= b10660 and qwen4 >= b12973.
+  # glimmer15 needs #35153 (vision) and #35283 (tool-call parser), both in
+  # b13597. The PRO 4000 (sm_120) was benchmarked with b11096.
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13709
   replicas: 1
   # Explicit: ArgoCD does not remove a field deleted from git here, so true is
   # flipped back by setting false (llama-router-48g needs it true).

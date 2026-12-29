@@ -1,0 +1,59 @@
+---
+# Copies glimmer15-30b's files onto the model cache PVC under
+# router/glimmer15-30b/ (see stage-qwen4-35b.yaml), with parallel range requests
+# (stage/ranged_download.py).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stage-glimmer15-30b
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      nodeSelector:
+        kubernetes.io/hostname: worker-ai-01
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: gpu
+          effect: NoSchedule
+      securityContext:
+        runAsUser: 2000
+        runAsGroup: 102
+        fsGroup: 102
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: download
+          image: docker.io/library/python:3.15-slim
+          env:
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: huggingface
+                  key: HF_TOKEN
+          command: ["sh", "-ec"]
+          args:
+            - |
+              for f in Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf mmproj-Muse-Glimmer-1.5-30B-INT4.gguf; do
+                python3 -I /scripts/ranged_download.py \
+                  meta-models/Muse-Glimmer-1.5-30B-GGUF "$f" /model-cache/router/glimmer15-30b
+              done
+          resources:
+            requests:
+              cpu: "1"
+              # 64 workers each hold a 32 MB chunk in memory.
+              memory: 3Gi
+          volumeMounts:
+            - name: model-cache
+              mountPath: /model-cache
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: llmkube-model-cache
+        - name: scripts
+          configMap:
+            name: stage-scripts
