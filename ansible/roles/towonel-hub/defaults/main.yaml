@@ -34,6 +34,7 @@ towonel_hub_invite_hostnames:
   - "*.cloudsnacks.dev"
   - "*.apps.cloudsnacks.dev"
   - api.pantry.cloudsnacks.dev
+  - factory.kattle.cloudsnacks.dev
 
 towonel_hub_data_dir: "/var/lib/docker/volumes/{{ towonel_hub_volume }}/_data"
 towonel_hub_caddyfile_path: /etc/towonel/Caddyfile
