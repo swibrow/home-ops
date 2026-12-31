@@ -15,7 +15,7 @@ configMapGenerator:
 helmCharts:
   - name: garrison
     repo: oci://ghcr.io/swibrow/charts
-    version: 0.62.8
+    version: 0.62.9
     releaseName: garrison
     valuesFile: values.yaml
 # Shut down: remove this block and the garrison-keep gatus patch to start it.
