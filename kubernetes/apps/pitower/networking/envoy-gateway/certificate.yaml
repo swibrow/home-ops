@@ -45,6 +45,7 @@ spec:
   dnsNames:
     - "*.apps.cloudsnacks.dev"
     - "api.pantry.cloudsnacks.dev"
+    - "factory.kattle.cloudsnacks.dev"
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate

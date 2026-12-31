@@ -38,7 +38,8 @@ controllers:
               {"hostname":"*.propagit.dev","origin":"envoy-external.networking.svc.cluster.local:443"},
               {"hostname":"*.cloudsnacks.dev","origin":"envoy-external.networking.svc.cluster.local:443"},
               {"hostname":"*.apps.cloudsnacks.dev","origin":"envoy-external.networking.svc.cluster.local:443"},
-              {"hostname":"api.pantry.cloudsnacks.dev","origin":"envoy-external.networking.svc.cluster.local:443"}
+              {"hostname":"api.pantry.cloudsnacks.dev","origin":"envoy-external.networking.svc.cluster.local:443"},
+              {"hostname":"factory.kattle.cloudsnacks.dev","origin":"envoy-external.networking.svc.cluster.local:443"}
             ]
           TOWONEL_INVITE_TOKEN:
             valueFrom:
