@@ -1,8 +1,8 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/postgresql.cnpg.io/cluster_v1.json
 #
-# Multi-tenant Postgres for the AI apps plus the two pg18 services that need no
-# vector support but do need pg18: memini, open-webui, garrison, goat.
+# Multi-tenant Postgres for the AI apps plus the pg18 service that needs no
+# vector support but does need pg18: memini, open-webui, goat.
 #
 # Same tenancy model as `shared` — see shared.yaml. Databases and roles are
 # declared per app, never in this spec.
@@ -20,7 +20,7 @@ spec:
   # postgres user is CNPG's usual 26:26 and no postgresUID/postgresGID override
   # is needed.
   #
-  # pg18 is forced by garrison and goat, which are already on 18. That rules out
+  # pg18 is forced by goat, which is already on 18. That rules out
   # keeping vchord on the 0.5.x line memini runs today: this image family has no
   # 18-0.5.x build. The logical restore rebuilds vector indexes from the dump,
   # so the 0.5.1 -> 1.1.1 jump happens as part of memini's migration.

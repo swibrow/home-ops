@@ -12,7 +12,7 @@ GitHub Actions workflows in `.github/workflows/`. Third-party actions are pinned
 | ArgoCD Diff | `argocd-diff.yaml` | PR touching `kubernetes/**` | `home-ops` |
 | Talos Diff | `talos-diff.yaml` | PR touching `talos/**` | `home-ops` |
 | Talos Apply | `talos-apply.yaml` | Push to `main` touching `talos/**`, or manual | `home-ops` |
-| Terraform Plan | `terraform-plan.yaml` | PR touching `terraform/{alexa,garrison-alexa,bootstrap,general}/**` | `ubuntu-latest` |
+| Terraform Plan | `terraform-plan.yaml` | PR touching `terraform/{alexa,bootstrap,general}/**` | `ubuntu-latest` |
 | Terraform Apply | `terraform-apply.yaml` | Push to `main` touching the same stacks | `home-ops` |
 | Terraform UniFi | `terraform-unifi.yaml` | PR or push touching `terraform/unifi/**`, or manual | `home-ops` |
 | Build Docker Images | `build-docker-images.yaml` | Push to `main` touching `docker/**`, or manual | `home-ops`, `home-ops-arm64` |
@@ -73,7 +73,7 @@ Both detect which `talos/<cluster>/` directories changed and run a matrix over t
 
 ## Terraform
 
-**Terraform Plan** and **Terraform Apply** run a matrix over the `alexa`, `garrison-alexa`, `bootstrap` and `general` stacks with [dflook/terraform-plan](https://github.com/dflook/terraform-github-actions) and `terraform-apply` (`auto_approve: true`). AWS credentials come from OIDC (`AWS_OIDC_ROLE_ARN`, region `eu-central-2`).
+**Terraform Plan** and **Terraform Apply** run a matrix over the `alexa`, `bootstrap` and `general` stacks with [dflook/terraform-plan](https://github.com/dflook/terraform-github-actions) and `terraform-apply` (`auto_approve: true`). AWS credentials come from OIDC (`AWS_OIDC_ROLE_ARN`, region `eu-central-2`).
 
 **Terraform UniFi** is separate because the UniFi provider talks to the gateway's local API, which only the in-cluster runner can reach. It:
 
