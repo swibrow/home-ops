@@ -6,7 +6,7 @@ kind: MCPServer
 metadata:
   name: home-assistant
 spec:
-  image: docker.io/voska/hass-mcp:0.10.0@sha256:a23a7354ecc3a67c0c805626b8922c3b93605d71f4ba4cd395e6a0b28acf9884
+  image: docker.io/voska/hass-mcp:0.11.0@sha256:ece1d78cf189d06a805cdfa21667701d0109a2b0e91749109c8cab80ebc3d9b3
   # Keep HTTP transport (NOT stdio) like the per-server copy: hass-mcp's image
   # default is stdio, and vMCP backends must speak sse/streamable-http.
   transport: streamable-http
