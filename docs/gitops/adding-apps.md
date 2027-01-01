@@ -62,7 +62,7 @@ The category is both the directory and the namespace. Current categories under `
 | `workflows` | argo-workflows, argo-events |
 | `workshop` | bambuddy |
 
-Single-app categories also exist for standalone projects (`flickerd`, `garrison`, `goat`, `pantry-system`, `rackrat`, `trade-ops`, `trade-ops-dev`).
+Single-app categories also exist for standalone projects (`flickerd`, `goat`, `pantry-system`, `rackrat`, `trade-ops`, `trade-ops-dev`).
 
 > [!TIP]
 > **When in Doubt**

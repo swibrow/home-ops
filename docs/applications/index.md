@@ -25,7 +25,7 @@ The cluster runs a wide range of self-hosted applications, organized by category
 | `arc` | 2 | GitHub Actions Runner Controller and runner scale sets |
 | `renovate` | 1 | renovate-operator |
 | Platform | | `cert-manager`, `kopiur-system`, `kube-system`, `monitoring`, `networking`, `openebs`, `rook-ceph`, `security`, `system` |
-| Projects | | Single-app categories for personal projects: `flickerd`, `garrison`, `goat`, `pantry-system`, `rackrat`, `trade-ops`, `trade-ops-dev` |
+| Projects | | Single-app categories for personal projects: `flickerd`, `goat`, `pantry-system`, `rackrat`, `trade-ops`, `trade-ops-dev` |
 
 ## Gateway Routing Pattern
 

@@ -16,7 +16,6 @@ resources:
   - crowdsec.yaml
   - firefly.yaml
   - forgejo.yaml
-  - garrison.yaml
   - gatus.yaml
   - ghostfolio.yaml
   - goat.yaml

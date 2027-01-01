@@ -3,7 +3,7 @@
 # Hostnames with no HTTPRoute, so the gatus sidecar cannot discover them.
 #
 # This list is deliberately short. The gap was recomputed against the live
-# cluster rather than taken from documentation: argocd, garrison, goat and
+# cluster rather than taken from documentation: argocd, goat and
 # memini all have routes now and are already covered by gatus, so probing them
 # here would only duplicate. appset.argocd.wibrow.dev is excluded because it
 # resolves to nothing and has no route - it is declared in argocd-values.yaml

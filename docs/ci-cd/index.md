@@ -40,7 +40,7 @@ flowchart LR
 | **Checks** | Every PR to `main` | actionlint and pre-commit (yamllint, whitespace, terraform fmt/tflint); the required status check |
 | **ArgoCD Diff** | PR touching `kubernetes/**` | Render changed apps with drydock and comment the diff |
 | **Talos Diff** / **Talos Apply** | PR / push touching `talos/**` | `topf apply --dry-run` on PRs, `topf apply` on merge |
-| **Terraform Plan** / **Terraform Apply** | PR / push touching `terraform/{alexa,garrison-alexa,bootstrap,general}` | dflook plan and apply (AWS via OIDC) |
+| **Terraform Plan** / **Terraform Apply** | PR / push touching `terraform/{alexa,bootstrap,general}` | dflook plan and apply (AWS via OIDC) |
 | **Terraform UniFi** | PR / push touching `terraform/unifi/**` | Plan and apply against the UniFi gateway |
 | **Build Docker Images** | Push touching `docker/**`, or manual | Native multi-arch builds to `ghcr.io/swibrow/<image>` |
 | **Deploy Docs** | Push touching `docs/**`, `site/**` or `images/**` | Build this site with Astro and publish it to GitHub Pages |

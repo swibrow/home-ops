@@ -68,18 +68,6 @@ metadata:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: garrison-arm64-runners
-  namespace: arc-runners
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: garrison-runners
-  namespace: arc-runners
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
   name: github-actions-tui-runners
   namespace: arc-runners
 ---

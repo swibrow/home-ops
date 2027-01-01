@@ -261,7 +261,6 @@ configMapGenerator:
 | propagit | `shared` | propagit | `dev` |
 | rackrat | `shared` | rackrat-comps | `rackrat` |
 | rybbit | `shared` | rybbit | `analytics` |
-| garrison | `ai` | garrison | `garrison` |
 | goat | `ai` | goat | `goat` |
 | memini | `ai` | memini | `ai` |
 | mlflow | `ai` | mlflow | `ai` |
@@ -440,7 +439,7 @@ credential Secrets in `database` and generates one source per *database*, so a
 new tenant is picked up on the next pod restart with no configuration change.
 
 It connects as each database's **owning role**, so its `execute_sql` tool can
-write. Only the `*_list_tables` half is exposed through garrison's allowlist.
+write.
 
 > [!TIP]
 > **Restarting it after a password change**
