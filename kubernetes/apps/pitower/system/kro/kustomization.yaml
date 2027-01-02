@@ -6,7 +6,7 @@ namespace: system
 helmCharts:
   - name: kro
     repo: oci://registry.k8s.io/kro/charts
-    version: 0.10.0
+    version: 0.11.0
     releaseName: kro
     includeCRDs: true
     valuesFile: values.yaml
