@@ -9,7 +9,7 @@ kind: MCPServer
 metadata:
   name: paperless
 spec:
-  image: ghcr.io/cubinet-code/paperless-ngx-mcp:3.6.1@sha256:923a0f1ef218bfd18215bef4098c88d89f0bce1ff16e49a265a14f9b475f7673
+  image: ghcr.io/cubinet-code/paperless-ngx-mcp:3.6.2@sha256:e40a2f43033ea61ce7d3e62376659959e19dfcb697bef2b52387d003c16652f0
   transport: streamable-http
   proxyPort: 8080
   mcpPort: 3000
