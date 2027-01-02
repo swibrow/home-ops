@@ -128,7 +128,7 @@ controllers:
       app:
         image:
           repository: clickhouse/clickhouse-server
-          tag: 26.11.13
+          tag: 26.12.15@sha256:bc028de4d3458a6ccf9c244d79fd9fa848a28b7108294ebef60033c5f46c9e68
         env:
           CLICKHOUSE_DB: analytics
           CLICKHOUSE_USER: default
