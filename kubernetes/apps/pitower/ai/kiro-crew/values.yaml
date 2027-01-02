@@ -26,7 +26,7 @@ controllers:
       config:
         image: &image
           repository: ghcr.io/kirodotdev/kirocrew
-          tag: 0.17.0@sha256:178cf66651c14f1381f37137d2c3cb544fabbb9ba4ba4d7cefe135458481b0f4
+          tag: 0.18.0@sha256:b00e76c4f53cbbcd644746a1e9ac18aa64cab43ac6089fe50ac095ba605985ff
         command:
           - /bin/sh
           - -ec
