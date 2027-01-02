@@ -1,19 +1,48 @@
 id: '1783437104848'
 alias: Zigbee Radio - Connection Lost
-description: The SLZB-06's zigbee radio occasionally hangs, dropping the Zigbee2MQTT bridge connection until it's restarted.
-  Auto-trigger a zigbee-only restart (leaves ethernet/core untouched) after a sustained outage and notify either way.
+description: Recovers Zigbee after a sustained outage and notifies. If the bridge connection drops, restart the SLZB-06's
+  zigbee radio (leaves ethernet/core untouched). If the bridge stays connected but most mains-powered switches are offline,
+  the radio was reset underneath Zigbee2MQTT, so restart Zigbee2MQTT to set it up again.
 triggers:
   - trigger: state
     entity_id: binary_sensor.zigbee2mqtt_bridge_connection_state
     to: 'off'
     for:
       minutes: 5
+    id: bridge_lost
+  - trigger: template
+    value_template: |-
+      {{ is_state('binary_sensor.zigbee2mqtt_bridge_connection_state', 'on') and
+         ['switch.0x54ef441001294417_left', 'switch.0x54ef44100128cf51_up', 'switch.0x54ef44100129438e_left',
+          'switch.0x54ef44100128c95c_up', 'switch.0x54ef441000eec232_up', 'switch.0x54ef441001292786_left',
+          'switch.0x54ef4410012cc591_up', 'switch.0x54ef4410012907b6_up', 'switch.0x54ef4410013118d8_left',
+          'switch.0x54ef441001109207_left'] | select('is_state', 'unavailable') | list | count >= 6 }}
+    for:
+      minutes: 5
+    id: devices_offline
 actions:
-  - action: button.press
-    target:
-      entity_id: button.slzb_06_zigbee_restart
-  - action: notify.mobile_app_sammi_iphone
-    data:
-      title: Zigbee radio restarted
-      message: Zigbee2MQTT lost connection to the SLZB-06 for 5+ minutes. Triggered an automatic Zigbee-only restart.
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: bridge_lost
+        sequence:
+          - action: button.press
+            target:
+              entity_id: button.slzb_06_zigbee_restart
+          - action: notify.mobile_app_sammi_iphone
+            data:
+              title: Zigbee radio restarted
+              message: Zigbee2MQTT lost connection to the SLZB-06 for 5+ minutes. Triggered an automatic Zigbee-only restart.
+      - conditions:
+          - condition: trigger
+            id: devices_offline
+        sequence:
+          - action: button.press
+            target:
+              entity_id: button.zigbee2mqtt_bridge_restart
+          - action: notify.mobile_app_sammi_iphone
+            data:
+              title: Zigbee2MQTT restarted
+              message: Most Zigbee switches were offline for 5+ minutes while the bridge still looked connected. Triggered
+                an automatic Zigbee2MQTT restart.
 mode: single
